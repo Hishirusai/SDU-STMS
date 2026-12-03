@@ -1,0 +1,266 @@
+@extends('layouts.staff')
+
+@section('title', 'Activity Reports | SDU-STMS')
+
+@section('content')
+    <header class="sticky top-0 z-20 bg-[#F4F7FE] pb-3">
+        <div class="flex flex-wrap items-start justify-between gap-4 px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+            <div class="flex min-w-0 flex-1 items-start gap-3 pr-14 sm:pr-0">
+                <button
+                    type="button"
+                    id="sidebarToggle"
+                    class="rounded-lg p-2 text-[#1B2559] transition-colors hover:bg-white lg:hidden"
+                    aria-label="Toggle navigation"
+                >
+                    <i data-lucide="menu" class="h-6 w-6"></i>
+                </button>
+
+                <div class="min-w-0">
+                    <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
+                        Your Activity Reports
+                    </h1>
+                    <p class="mt-1 text-[13px] font-semibold leading-snug text-[#1B2559]">
+                        Track your actions including training participation, certificate submissions, and profile updates.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+        <section
+            aria-labelledby="action-history-heading"
+            class="rounded-xl border-[4px] border-[#1A237E] bg-white p-6 shadow-sm"
+        >
+            <h2 id="action-history-heading" class="text-[16px] font-bold leading-tight text-[#1B2559]">
+                Action History
+            </h2>
+            <p class="mt-1 text-[13px] leading-snug text-[#1B2559]">
+                Your activities performed in the system.
+            </p>
+
+            <div class="no-print mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="activityFilter" class="text-[12px] font-bold text-[#1B2559]">Filter:</label>
+                    <select
+                        id="activityFilter"
+                        class="h-9 min-w-40 rounded-lg border border-[#1A237E] bg-white px-3 text-[11px]
+                               font-semibold text-[#1B2559] shadow-sm focus:outline-none
+                               focus-visible:ring-2 focus-visible:ring-[#4318FF]/30"
+                    >
+                        <option value="all">All Actions</option>
+                        <option value="training-participation">Training Participation</option>
+                        <option value="certificate-submitted">Certificate Submitted</option>
+                        <option value="profile-updated">Profile Updated</option>
+                        <option value="training-completed">Training Completed</option>
+                    </select>
+                </div>
+
+                <div class="ml-auto flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+                    <button
+                        type="button"
+                        id="openRecycleBinButton"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#4318FF] px-3
+                               text-[11px] font-bold text-white shadow-sm transition hover:bg-[#3510D6]
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
+                    >
+                        <i data-lucide="archive" class="h-4 w-4" aria-hidden="true"></i>
+                        Recycle Bin
+                    </button>
+
+                    <button
+                        type="button"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#64748B] px-3
+                               text-[11px] font-bold text-white shadow-sm transition hover:bg-[#475569]
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#64748B]/40"
+                    >
+                        <i data-lucide="printer" class="h-4 w-4" aria-hidden="true"></i>
+                        Print
+                    </button>
+
+                    <button
+                        type="button"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3
+                               text-[11px] font-bold text-white shadow-sm transition hover:bg-[#059669]
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
+                    >
+                        <i data-lucide="download" class="h-4 w-4" aria-hidden="true"></i>
+                        Export CSV
+                    </button>
+
+                    <button
+                        type="button"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-red-200
+                               bg-white px-3 text-[11px] font-bold text-red-700 shadow-sm transition
+                               hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30"
+                    >
+                        <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
+                        Clear Report Section
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-5 overflow-x-auto rounded-lg border border-slate-200">
+                <table class="w-full min-w-[900px] border-collapse text-left">
+                    <thead class="bg-[#F4F7FE]">
+                        <tr>
+                            <th scope="col" class="h-8 w-[11%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Date</th>
+                            <th scope="col" class="h-8 w-[10%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Time</th>
+                            <th scope="col" class="h-8 w-[23%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Action</th>
+                            <th scope="col" class="h-8 w-[42%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Details</th>
+                            <th scope="col" class="h-8 w-[14%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5" class="px-3 py-8 text-center text-[12px] text-slate-500">
+                                No activity records yet.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div
+        id="recycleBinModal"
+        class="no-print fixed inset-0 z-50 hidden grid place-items-center overflow-y-auto bg-black/60 p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="recycleBinTitle"
+        aria-describedby="recycleBinDescription"
+        aria-hidden="true"
+    >
+        <div class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border-[4px] border-[#1A237E] bg-white p-5 shadow-2xl sm:p-7">
+            <div class="flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                    <h2 id="recycleBinTitle" class="text-[26px] font-bold leading-tight text-[#111827]">
+                        Recycle Bin (data)
+                    </h2>
+                    <p id="recycleBinDescription" class="mt-2 max-w-3xl text-[13px] leading-snug text-slate-500">
+                        Cleared activity records and removed trainings appear here. Restore within
+                        <strong class="font-bold text-[#1B2559]">30 days</strong> of deletion.
+                        Entries can be recovered where supported, or removed permanently.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    data-recycle-bin-close
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#1B2559]
+                           transition hover:bg-slate-100 focus:outline-none
+                           focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
+                    aria-label="Close recycle bin"
+                >
+                    <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="recycleBinFilter" class="text-[12px] font-bold text-[#1B2559]">Filter:</label>
+                    <select
+                        id="recycleBinFilter"
+                        class="h-10 w-48 rounded-lg border border-[#1A237E] bg-white px-3 text-[11px]
+                               font-semibold text-[#1B2559] focus:outline-none
+                               focus-visible:ring-2 focus-visible:ring-[#4318FF]/30"
+                    >
+                        <option value="all">All actions</option>
+                        <option value="training-participation">Training Participation</option>
+                        <option value="certificate-submitted">Certificate Submitted</option>
+                        <option value="profile-updated">Profile Updated</option>
+                        <option value="training-completed">Training Completed</option>
+                    </select>
+                </div>
+
+                <div class="ml-auto flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#4318FF] px-3
+                               text-[11px] font-bold text-white shadow-sm transition hover:bg-[#3510D6]
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
+                    >
+                        <i data-lucide="rotate-ccw" class="h-4 w-4" aria-hidden="true"></i>
+                        Restore
+                    </button>
+
+                    <button
+                        type="button"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#EF4444] px-3
+                               text-[11px] font-bold text-white shadow-sm transition hover:bg-[#DC2626]
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30"
+                    >
+                        <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
+                        Delete all
+                    </button>
+                </div>
+            </div>
+
+            <p class="mt-4 text-[11px] font-bold text-[#1B2559]">Total Items: 0</p>
+
+            <div class="mt-2 overflow-x-auto rounded-lg border border-slate-200">
+                <table class="w-full min-w-[560px] border-collapse text-left">
+                    <thead class="bg-[#F4F7FE]">
+                        <tr>
+                            <th scope="col" class="h-9 w-[30%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Date Removed</th>
+                            <th scope="col" class="h-9 w-[25%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Action</th>
+                            <th scope="col" class="h-9 w-[30%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Detail</th>
+                            <th scope="col" class="h-9 w-[15%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="4" class="px-3 py-6 text-center text-[12px] text-slate-500">
+                                Recycle bin is empty
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('recycleBinModal');
+            const openButton = document.getElementById('openRecycleBinButton');
+            const closeButtons = modal?.querySelectorAll('[data-recycle-bin-close]') ?? [];
+            let lastOpener = null;
+
+            const closeModal = () => {
+                if (!modal) return;
+
+                modal.classList.add('hidden');
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.classList.remove('overflow-hidden');
+                lastOpener?.focus();
+            };
+
+            openButton?.addEventListener('click', () => {
+                if (!modal) return;
+
+                lastOpener = openButton;
+                modal.classList.remove('hidden');
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.classList.add('overflow-hidden');
+                modal.querySelector('[data-recycle-bin-close]')?.focus();
+            });
+
+            closeButtons.forEach((button) => {
+                button.addEventListener('click', closeModal);
+            });
+
+            modal?.addEventListener('click', (event) => {
+                if (event.target === modal) closeModal();
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+@endpush

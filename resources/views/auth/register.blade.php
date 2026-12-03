@@ -419,6 +419,19 @@
                 return;
             }
 
+            try {
+                localStorage.setItem(
+                    `sdu-stms:profile:${email.value.trim().toLowerCase()}`,
+                    fullName.value.trim()
+                );
+            } catch (error) {
+                successMessage.textContent = 'Unable to save your name in this browser. Please try again.';
+                successMessage.classList.remove('hidden');
+                return;
+            }
+
+            successMessage.textContent =
+                'Registration submitted successfully! Please wait for administrator approval.';
             successMessage.classList.remove('hidden');
             form.reset();
 
