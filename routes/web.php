@@ -32,3 +32,21 @@ Route::view('/staff/my-competencies', 'staff.my-competencies')->name('staff.my-c
 Route::view('/staff/reports', 'staff.reports')->name('staff.reports');
 
 Route::view('/staff/profile', 'staff.profile')->name('staff.profile');
+
+Route::view('/office-head/dashboard', 'office-head.dashboard')->name('office-head.dashboard');
+
+Route::view('/office-head/directories', 'office-head.directories')->name('office-head.directories');
+
+Route::view('/office-head/staff-competencies', 'office-head.staff-competencies')->name('office-head.staff-competencies');
+
+Route::view('/office-head/partners', 'office-head.partners')->name('office-head.partners');
+
+Route::view('/office-head/trainings', 'office-head.trainings')->name('office-head.trainings');
+
+Route::view('/office-head/evaluations', 'office-head.evaluations')->name('office-head.evaluations');
+
+Route::view('/office-head/my-competencies', 'office-head.my-competencies')->name('office-head.my-competencies');
+
+Route::view('/office-head/reports', 'office-head.reports')->name('office-head.reports');
+
+Route::view('/office-head/profile', 'office-head.profile')->name('office-head.profile');

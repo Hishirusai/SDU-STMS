@@ -47,13 +47,13 @@
         <x-staff-sidebar :office="$office ?? null" />
 
         <!-- Main column -->
-        <div class="flex min-w-0 flex-1 flex-col">
+        <div class="relative flex min-w-0 flex-1 flex-col">
             @yield('content')
 
             <!-- Shared notifications control -->
             <button
                 type="button"
-                class="fixed right-4 top-8 z-20 flex h-9 w-9 items-center justify-center rounded-lg
+                class="absolute right-4 top-8 z-20 flex h-9 w-9 items-center justify-center rounded-lg
                        bg-[#4318FF] text-white shadow-sm transition hover:bg-[#3510D6]
                        focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40
                        sm:right-6 sm:top-10 lg:right-8"
