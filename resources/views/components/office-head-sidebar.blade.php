@@ -40,7 +40,7 @@
             ['label' => 'Directories', 'icon' => 'book-user', 'route' => 'office-head.directories'],
             ['label' => 'Staff Competencies', 'icon' => 'users', 'route' => 'office-head.staff-competencies'],
             ['label' => 'Partners', 'icon' => 'handshake', 'route' => 'office-head.partners'],
-            ['label' => 'Trainings', 'icon' => 'clipboard-list', 'route' => 'office-head.trainings'],
+            ['label' => 'My Trainings', 'icon' => 'clipboard-list', 'route' => 'office-head.trainings'],
             ['label' => 'Training Evaluations', 'icon' => 'file-text', 'route' => 'office-head.evaluations'],
             ['label' => 'My Competencies', 'icon' => 'users', 'route' => 'office-head.my-competencies'],
             ['label' => 'Reports', 'icon' => 'file-bar-chart', 'route' => 'office-head.reports'],

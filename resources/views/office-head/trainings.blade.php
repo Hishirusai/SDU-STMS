@@ -1,0 +1,1597 @@
+@extends('layouts.office-head')
+
+@section('title', 'My Trainings | SDU-STMS')
+
+@push('styles')
+    <style>
+        .tab-button {
+            transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+        }
+
+        .add-training-cta {
+            border: 2px dashed #5B5BD6;
+        }
+
+        .add-training-cta:hover {
+            border-color: #4318FF;
+        }
+
+        .add-training-cta-title {
+            color: #1A237E;
+        }
+
+        .add-training-cta-description {
+            color: #64748B;
+        }
+
+        .add-training-modal-panel {
+            border: 4px solid #1A237E;
+        }
+
+        .required-marker {
+            color: #DC2626;
+        }
+
+        .tab-button[aria-selected="true"] {
+            border-color: #1A237E;
+            background-color: #1A237E;
+            color: #FFFFFF;
+        }
+
+        .tab-button[aria-selected="false"] {
+            border-color: #CBD5E1;
+            background-color: #FFFFFF;
+            color: #1B2559;
+        }
+
+        .tab-button[aria-selected="false"]:hover {
+            background-color: #F8FAFC;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tab-button,
+            [data-modal],
+            [data-modal-panel] {
+                transition: none !important;
+            }
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            #sidebar,
+            #sidebarOverlay {
+                display: none !important;
+            }
+
+            body {
+                background: #FFFFFF;
+            }
+
+            main {
+                padding: 0 !important;
+            }
+
+            .print-card {
+                border-width: 1px !important;
+                box-shadow: none !important;
+            }
+
+            .print-table {
+                min-width: 0 !important;
+            }
+        }
+    </style>
+@endpush
+
+@section('content')
+    @php
+        $officeCode = strtoupper((string) (auth()->user()?->office_code ?? 'ACCA'));
+        $displayName = auth()->user()?->name ?? 'Carlos Miguel V. Tingson';
+
+        $trainingRoles = ['Participant', 'Facilitator', 'Organizer', 'Speaker', 'Host/Emcee', 'Documenter'];
+
+        $trainingCategories = [
+            'Peace Education & Advocacy',
+            'Cultural Heritage & Arts',
+            'Leadership & Governance',
+            'Project Management',
+            'Environmental Stewardship',
+            'Other',
+        ];
+
+        $trainings = [
+            [
+                'title' => 'Livelihood Program Design Workshop',
+                'date' => 'Jun 3, 2026',
+                'start_date' => 'Jun 3, 2026',
+                'end_date' => 'Jun 3, 2026',
+                'role' => 'Documenter',
+                'type' => 'Conducted',
+                'category' => 'Peace Education & Advocacy',
+                'venue' => 'Community Learning Center',
+                'nature' => 'Internal',
+                'scope' => 'Local',
+                'status' => 'Completed',
+                'description' => 'Hands-on workshop on designing sustainable livelihood programs for partner communities.',
+                'record_created' => 'Jun 5, 2026',
+                'files_summary' => '3 files (1 Document, 2 Images)',
+            ],
+            [
+                'title' => 'Leadership for Multi-Center Teams',
+                'date' => 'Jul 10, 2024',
+                'start_date' => 'Jul 10, 2024',
+                'end_date' => 'Jul 11, 2024',
+                'role' => 'Organizer',
+                'type' => 'Conducted',
+                'category' => 'Cultural Heritage & Arts',
+                'venue' => 'ADZU Main Campus',
+                'nature' => 'Internal',
+                'scope' => 'Local',
+                'status' => 'Completed',
+                'description' => 'Leadership formation sessions for multi-center team coordinators.',
+                'record_created' => 'Jul 12, 2024',
+                'files_summary' => '1 file (1 Certificate)',
+            ],
+            [
+                'title' => 'Digital Records and Analytics Training',
+                'date' => 'Aug 17, 2025',
+                'start_date' => 'Aug 17, 2025',
+                'end_date' => 'Aug 18, 2025',
+                'role' => 'Documenter',
+                'type' => 'Attended',
+                'category' => 'Leadership & Governance',
+                'venue' => 'SDU AVR',
+                'nature' => 'External',
+                'scope' => 'Regional',
+                'status' => 'Completed',
+                'description' => 'Training on digital record keeping, dashboards, and reporting analytics.',
+                'record_created' => 'Aug 19, 2025',
+                'files_summary' => '2 files (1 Document, 1 Image)',
+            ],
+            [
+                'title' => 'Volunteer Coordination Fundamentals',
+                'date' => 'Sep 24, 2026',
+                'start_date' => 'Sep 24, 2026',
+                'end_date' => 'Sep 25, 2026',
+                'role' => 'Organizer',
+                'type' => 'Attended',
+                'category' => 'Other',
+                'venue' => 'Community Learning Center',
+                'nature' => 'Internal',
+                'scope' => 'Local',
+                'status' => 'Completed',
+                'description' => 'Foundations of volunteer recruitment, scheduling, and engagement.',
+                'record_created' => 'Sep 26, 2026',
+                'files_summary' => '3 files (1 Document, 2 Images)',
+            ],
+            [
+                'title' => 'Stakeholder Engagement Simulation',
+                'date' => 'Oct 4, 2024',
+                'start_date' => 'Oct 4, 2024',
+                'end_date' => 'Oct 4, 2024',
+                'role' => 'Documenter',
+                'type' => 'Attended',
+                'category' => 'Project Management',
+                'venue' => 'SDU Conference Hall',
+                'nature' => 'External',
+                'scope' => 'National',
+                'status' => 'Completed',
+                'description' => 'Simulation exercise on managing stakeholder expectations across projects.',
+                'record_created' => 'Oct 6, 2024',
+                'files_summary' => '1 file (1 Certificate)',
+            ],
+            [
+                'title' => 'Program Evaluation in Practice',
+                'date' => 'Nov 11, 2025',
+                'start_date' => 'Nov 11, 2025',
+                'end_date' => 'Nov 12, 2025',
+                'role' => 'Organizer',
+                'type' => 'Attended',
+                'category' => 'Environmental Stewardship',
+                'venue' => 'ADZU Main Campus',
+                'nature' => 'External',
+                'scope' => 'Regional',
+                'status' => 'Completed',
+                'description' => 'Applied evaluation methods for measuring program outcomes and impact.',
+                'record_created' => 'Nov 13, 2025',
+                'files_summary' => '2 files (1 Document, 1 Image)',
+            ],
+        ];
+
+        $staffMembers = [
+            'Elena Mae R. Castro',
+            'Gabriel H. Luna',
+        ];
+
+        $assignmentRoles = ['Participant', 'Facilitator', 'Organizer', 'Speaker', 'Host/Emcee', 'Documenter'];
+    @endphp
+
+    <!-- Header -->
+    <header class="bg-[#F4F7FE] pb-0">
+        <div class="flex flex-wrap items-start justify-between gap-4 px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+            <div class="flex w-full min-w-0 items-start gap-3 pr-14 sm:w-auto sm:flex-1">
+                <x-office-head-sidebar toggle-only />
+
+                <div class="min-w-0">
+                    <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
+                        My Trainings
+                    </h1>
+                    <p class="mt-1 text-[14px] font-bold leading-snug text-[#1B2559]">
+                        Your joined trainings, Director assignments, and certificate files ({{ $displayName }}).
+                    </p>
+                </div>
+            </div>
+
+            <div class="ml-auto flex w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:mr-11 lg:w-auto">
+                <button
+                    type="button"
+                    data-send-notification-open
+                    aria-haspopup="dialog"
+                    class="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#64748B] px-3.5 text-[11px]
+                           font-bold text-white shadow-sm transition hover:bg-[#475569] focus:outline-none
+                           focus-visible:ring-2 focus-visible:ring-[#64748B]/40"
+                >
+                    <i data-lucide="send" class="h-4 w-4" aria-hidden="true"></i>
+                    Send Notification
+                    <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="flex-1 px-4 pb-12 pt-2 sm:px-6 lg:px-8">
+
+        <!-- Section tabs -->
+        <div
+            class="no-print mt-2 flex flex-wrap items-center gap-2 py-2"
+            role="tablist"
+            aria-label="My trainings sections"
+        >
+            <button
+                type="button"
+                role="tab"
+                id="tab-my-trainings"
+                aria-controls="panel-my-trainings"
+                aria-selected="true"
+                tabindex="0"
+                data-tab="my-trainings"
+                class="tab-button inline-flex h-7 items-center rounded-lg border px-3 text-[11px] font-bold
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A237E]/30"
+            >
+                My Trainings
+            </button>
+
+            <button
+                type="button"
+                role="tab"
+                id="tab-assigned-trainings"
+                aria-controls="panel-assigned-trainings"
+                aria-selected="false"
+                tabindex="-1"
+                data-tab="assigned-trainings"
+                class="tab-button inline-flex h-7 items-center rounded-lg border px-3 text-[11px] font-bold
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A237E]/30"
+            >
+                Assigned Trainings
+            </button>
+
+            <button
+                type="button"
+                role="tab"
+                id="tab-assigned-to-staff"
+                aria-controls="panel-assigned-to-staff"
+                aria-selected="false"
+                tabindex="-1"
+                data-tab="assigned-to-staff"
+                class="tab-button inline-flex h-7 items-center rounded-lg border px-3 text-[11px] font-bold
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A237E]/30"
+            >
+                Assigned to my staff
+            </button>
+
+            <button
+                type="button"
+                role="tab"
+                id="tab-uploaded-files"
+                aria-controls="panel-uploaded-files"
+                aria-selected="false"
+                tabindex="-1"
+                data-tab="uploaded-files"
+                class="tab-button inline-flex h-7 items-center rounded-lg border px-3 text-[11px] font-bold
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A237E]/30"
+            >
+                Uploaded files
+            </button>
+        </div>
+
+        <!-- My Trainings panel -->
+        <section
+            id="panel-my-trainings"
+            role="tabpanel"
+            aria-labelledby="tab-my-trainings"
+            data-tab-panel="my-trainings"
+            class="print-card mt-4 rounded-xl border-[4px] border-[#1A237E] bg-white p-4 shadow-sm sm:p-6"
+        >
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 class="text-[18px] font-bold leading-tight text-[#1B2559]">
+                        Your Trainings
+                    </h2>
+                    <p class="mt-1 text-xs leading-snug text-slate-500">
+                        Joined trainings/events for {{ $displayName }} from {{ $officeCode }} records.
+                    </p>
+                </div>
+
+                <div class="no-print flex shrink-0 flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        id="printButton"
+                        class="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#64748B] px-3.5 text-[11px]
+                               font-bold text-white shadow-sm transition hover:bg-[#475569] focus:outline-none
+                               focus-visible:ring-2 focus-visible:ring-[#64748B]/40"
+                    >
+                        <i data-lucide="printer" class="h-4 w-4" aria-hidden="true"></i>
+                        Print
+                    </button>
+
+                    <button
+                        type="button"
+                        id="exportButton"
+                        class="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3.5 text-[11px]
+                               font-bold text-white shadow-sm transition hover:bg-[#059669] focus:outline-none
+                               focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
+                    >
+                        <i data-lucide="file-spreadsheet" class="h-4 w-4" aria-hidden="true"></i>
+                        Export Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add training call-to-action -->
+            <button
+                type="button"
+                data-modal-open="addTrainingModal"
+                class="add-training-cta no-print mt-3 flex w-full flex-col items-center justify-center gap-1 rounded-lg
+                       border-[#5B5BD6] bg-gradient-to-b from-[#FAFBFF] to-[#EEF2FF] px-4 py-5 text-center
+                       transition hover:border-[#4318FF] hover:from-white hover:to-[#E8EDFF]
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/30"
+                aria-label="Add new training"
+            >
+                <span class="add-training-cta-title text-[16px] font-bold leading-tight">
+                    + Add New Training
+                </span>
+                <span class="add-training-cta-description text-[13px] leading-snug">
+                    Record a new training event or course you attended, facilitated, organized, or presented
+                </span>
+            </button>
+
+            <!-- Filters -->
+            <div class="no-print mt-3 flex flex-wrap items-end gap-x-4 gap-y-3">
+                <div class="w-full sm:w-[104px]">
+                    <label for="filterRole" class="mb-1 block text-[11px] font-bold text-[#1B2559]">Role</label>
+                    <div class="relative">
+                        <select
+                            id="filterRole"
+                            class="h-[30px] w-full appearance-none rounded border border-slate-300 bg-white
+                                   pl-2 pr-7 text-[11px] text-[#1B2559] shadow-sm transition
+                                   hover:border-[#2A35A8] focus:border-[#1A237E] focus:outline-none
+                                   focus:ring-2 focus:ring-[#1A237E]/20"
+                        >
+                            <option value="">All roles</option>
+                            @foreach ($trainingRoles as $role)
+                                <option value="{{ $role }}">{{ $role }}</option>
+                            @endforeach
+                        </select>
+                        <i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#1B2559]"></i>
+                    </div>
+                </div>
+
+                <div class="w-full sm:w-[204px]">
+                    <label for="filterCategory" class="mb-1 block text-[11px] font-bold text-[#1B2559]">Category</label>
+                    <div class="relative">
+                        <select
+                            id="filterCategory"
+                            class="h-[30px] w-full appearance-none rounded border border-slate-300 bg-white
+                                   pl-2 pr-7 text-[11px] text-[#1B2559] shadow-sm transition
+                                   hover:border-[#2A35A8] focus:border-[#1A237E] focus:outline-none
+                                   focus:ring-2 focus:ring-[#1A237E]/20"
+                        >
+                            <option value="">All categories</option>
+                            @foreach ($trainingCategories as $category)
+                                <option value="{{ $category }}">{{ $category }}</option>
+                            @endforeach
+                        </select>
+                        <i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#1B2559]"></i>
+                    </div>
+                </div>
+
+                <div class="w-full sm:w-[104px]">
+                    <label for="filterNature" class="mb-1 block text-[11px] font-bold text-[#1B2559]">Nature</label>
+                    <div class="relative">
+                        <select
+                            id="filterNature"
+                            class="h-[30px] w-full appearance-none rounded border border-slate-300 bg-white
+                                   pl-2 pr-7 text-[11px] text-[#1B2559] shadow-sm transition
+                                   hover:border-[#2A35A8] focus:border-[#1A237E] focus:outline-none
+                                   focus:ring-2 focus:ring-[#1A237E]/20"
+                        >
+                            <option value="">All nature</option>
+                            <option value="Internal">Internal</option>
+                            <option value="External">External</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#1B2559]"></i>
+                    </div>
+                </div>
+
+                <div class="w-full sm:w-[121px]">
+                    <label for="filterRecordType" class="mb-1 block text-[11px] font-bold text-[#1B2559]">Record type</label>
+                    <div class="relative">
+                        <select
+                            id="filterRecordType"
+                            class="h-[30px] w-full appearance-none rounded border border-slate-300 bg-white
+                                   pl-2 pr-7 text-[11px] text-[#1B2559] shadow-sm transition
+                                   hover:border-[#2A35A8] focus:border-[#1A237E] focus:outline-none
+                                   focus:ring-2 focus:ring-[#1A237E]/20"
+                        >
+                            <option value="">All records</option>
+                            <option value="Attended">Attended</option>
+                            <option value="Conducted">Conducted</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#1B2559]"></i>
+                    </div>
+                </div>
+
+                <p class="ml-auto self-end pb-1.5 text-[12px] font-bold text-[#1B2559]">
+                    <span id="trainingCount">{{ count($trainings) }}</span> training(s)
+                </p>
+            </div>
+
+            <!-- Trainings table -->
+            <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200">
+                <table id="trainingsTable" class="print-table w-full min-w-[1000px] border-collapse text-left">
+                    <thead class="bg-[#F4F7FE]">
+                        <tr>
+                            <th scope="col" class="h-8 w-[18%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Training / Event</th>
+                            <th scope="col" class="h-8 w-[9%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Date</th>
+                            <th scope="col" class="h-8 w-[7%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Role</th>
+                            <th scope="col" class="h-8 w-[6%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Type</th>
+                            <th scope="col" class="h-8 w-[14%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Category</th>
+                            <th scope="col" class="h-8 w-[12%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Venue</th>
+                            <th scope="col" class="h-8 w-[12%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Certificate Files</th>
+                            <th scope="col" class="no-print h-8 w-[22%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="trainingsBody">
+                        @foreach ($trainings as $training)
+                            <tr
+                                data-training-row
+                                data-title="{{ $training['title'] }}"
+                                data-date="{{ $training['date'] }}"
+                                data-start="{{ $training['start_date'] }}"
+                                data-end="{{ $training['end_date'] }}"
+                                data-role="{{ $training['role'] }}"
+                                data-type="{{ $training['type'] }}"
+                                data-category="{{ $training['category'] }}"
+                                data-venue="{{ $training['venue'] }}"
+                                data-nature="{{ $training['nature'] }}"
+                                data-scope="{{ $training['scope'] }}"
+                                data-status="{{ $training['status'] }}"
+                                data-description="{{ $training['description'] }}"
+                                data-created="{{ $training['record_created'] }}"
+                                data-files="{{ $training['files_summary'] }}"
+                                class="border-t border-slate-100 transition-colors hover:bg-[#FAFBFF]"
+                            >
+                                <td class="px-3 py-3.5 text-[12px] font-semibold leading-[16px] text-[#1B2559]">
+                                    {{ $training['title'] }}
+                                </td>
+                                <td class="px-3 py-3.5 text-[11px] leading-[16px] text-slate-500">
+                                    {{ $training['date'] }}
+                                </td>
+                                <td class="px-3 py-3.5 text-[11px] leading-[16px] text-slate-500">
+                                    {{ $training['role'] }}
+                                </td>
+                                <td class="px-3 py-3.5 text-[11px] leading-[16px] text-slate-500">
+                                    {{ $training['type'] }}
+                                </td>
+                                <td class="px-3 py-3.5 text-[11px] leading-[16px] text-slate-500">
+                                    {{ $training['category'] }}
+                                </td>
+                                <td class="px-3 py-3.5 text-[11px] leading-[16px] text-slate-500">
+                                    {{ $training['venue'] }}
+                                </td>
+                                <td class="px-3 py-3.5 text-[11px] leading-[16px] text-slate-500">
+                                    {{ $training['files_summary'] }}
+                                </td>
+                                <td class="no-print px-3 py-3.5">
+                                    <div class="flex items-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            data-view-training
+                                            class="inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-[#1A237E] px-2.5
+                                                   text-[10px] font-bold text-white shadow-sm transition hover:bg-[#151C63]
+                                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A237E]/40"
+                                        >
+                                            <i data-lucide="eye" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                                            View more
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-[#3B82F6] px-2.5
+                                                   text-[10px] font-bold text-white shadow-sm transition hover:bg-[#2563EB]
+                                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/40"
+                                        >
+                                            <i data-lucide="pencil" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                                            Edit
+                                        </button>
+                                        <button
+                                            type="button"
+                                            data-delete-training
+                                            class="inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-[#EF4444] px-2.5
+                                                   text-[10px] font-bold text-white shadow-sm transition hover:bg-[#DC2626]
+                                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]/40"
+                                        >
+                                            <i data-lucide="trash-2" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+
+                        <tr id="trainingEmptyRow" class="hidden">
+                            <td colspan="8" class="px-4 py-10 text-center">
+                                <div class="flex flex-col items-center gap-1.5 text-slate-500">
+                                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100">
+                                        <i data-lucide="search-x" class="h-5 w-5" aria-hidden="true"></i>
+                                    </span>
+                                    <p class="text-[12px] font-semibold text-[#1B2559]">No trainings match your filters.</p>
+                                    <p class="text-[10px]">Try a different role, category, nature, or record type.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Assigned Trainings panel -->
+        <section
+            id="panel-assigned-trainings"
+            role="tabpanel"
+            aria-labelledby="tab-assigned-trainings"
+            data-tab-panel="assigned-trainings"
+            class="print-card mt-4 hidden rounded-xl border-[4px] border-[#1A237E] bg-white p-4 shadow-sm sm:p-6"
+        >
+            <h2 class="text-[18px] font-bold leading-tight text-[#1B2559]">
+                Assigned Trainings
+            </h2>
+            <p class="mt-1 text-xs leading-snug text-slate-500">
+                Training items assigned to you by the Director, and certificate submission.
+            </p>
+
+            <section class="mt-5">
+                <h3 class="mb-2 text-[14px] font-bold text-[#1B2559]">Pending Assigned Trainings</h3>
+                <div class="overflow-x-auto rounded-lg border border-slate-200">
+                    <table class="w-full min-w-[1000px] border-collapse text-left">
+                        <thead class="bg-[#F4F7FE]">
+                            <tr>
+                                <th scope="col" class="h-8 w-[17%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Training / Event</th>
+                                <th scope="col" class="h-8 w-[13%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Venue</th>
+                                <th scope="col" class="h-8 w-[13%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Category</th>
+                                <th scope="col" class="h-8 w-[9%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Role</th>
+                                <th scope="col" class="h-8 w-[9%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Start Date</th>
+                                <th scope="col" class="h-8 w-[9%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">End Date</th>
+                                <th scope="col" class="h-8 w-[20%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Description</th>
+                                <th scope="col" class="no-print h-8 w-[10%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="8" class="px-4 py-8 text-center text-[13px] text-slate-500">
+                                    No pending assignments yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="mt-5">
+                <h3 class="mb-2 text-[14px] font-bold text-[#1B2559]">Completed Assigned Trainings</h3>
+                <div class="overflow-x-auto rounded-lg border border-slate-200">
+                    <table class="w-full min-w-[1000px] border-collapse text-left">
+                        <thead class="bg-[#F4F7FE]">
+                            <tr>
+                                <th scope="col" class="h-8 w-[17%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Training / Event</th>
+                                <th scope="col" class="h-8 w-[13%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Venue</th>
+                                <th scope="col" class="h-8 w-[13%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Category</th>
+                                <th scope="col" class="h-8 w-[9%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Role</th>
+                                <th scope="col" class="h-8 w-[9%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Start Date</th>
+                                <th scope="col" class="h-8 w-[9%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">End Date</th>
+                                <th scope="col" class="h-8 w-[20%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Description</th>
+                                <th scope="col" class="no-print h-8 w-[10%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="8" class="px-4 py-8 text-center text-[13px] text-slate-500">
+                                    No completed assignments yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+
+        <!-- Assigned to my staff panel -->
+        <section
+            id="panel-assigned-to-staff"
+            role="tabpanel"
+            aria-labelledby="tab-assigned-to-staff"
+            data-tab-panel="assigned-to-staff"
+            class="print-card mt-4 hidden rounded-xl border-[4px] border-[#1A237E] bg-white p-4 shadow-sm sm:p-6"
+        >
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 class="text-[18px] font-bold leading-tight text-[#1B2559]">
+                        Assigned to my staff
+                    </h2>
+                    <p class="mt-1 text-xs leading-snug text-slate-500">
+                        Assignments you created for your office staff, with each person's current status.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    data-modal-open="assignTrainingModal"
+                    class="no-print inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3.5
+                           text-[11px] font-bold text-white shadow-sm transition hover:bg-[#059669]
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
+                >
+                    <i data-lucide="user-plus" class="h-4 w-4" aria-hidden="true"></i>
+                    Assign Training
+                </button>
+            </div>
+
+            <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200">
+                <table class="w-full min-w-[900px] border-collapse text-left">
+                    <thead class="bg-[#F4F7FE]">
+                        <tr>
+                            <th scope="col" class="h-8 w-[20%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Staff</th>
+                            <th scope="col" class="h-8 w-[25%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Training</th>
+                            <th scope="col" class="h-8 w-[12%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Role</th>
+                            <th scope="col" class="h-8 w-[16%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Date</th>
+                            <th scope="col" class="h-8 w-[12%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Status</th>
+                            <th scope="col" class="h-8 w-[15%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staffAssignmentsBody">
+                        <tr id="staffAssignmentsEmpty">
+                            <td colspan="6" class="px-4 py-10 text-center text-[13px] text-slate-500">
+                                No assignments to your staff yet.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Uploaded Files panel -->
+        <section
+            id="panel-uploaded-files"
+            role="tabpanel"
+            aria-labelledby="tab-uploaded-files"
+            data-tab-panel="uploaded-files"
+            class="print-card mt-4 hidden rounded-xl border-[4px] border-[#1A237E] bg-white p-4 shadow-sm sm:p-6"
+        >
+            <h2 class="text-[18px] font-bold leading-tight text-[#1B2559]">
+                Uploaded Files
+            </h2>
+            <p class="mt-1 text-xs leading-snug text-slate-500">
+                Certificate of completion files per training/event.
+            </p>
+
+            <div class="mt-4 flex min-h-20 flex-col items-center justify-center text-center">
+                <h3 class="text-[14px] font-bold text-[#1B2559]">
+                    No uploaded certificates yet
+                </h3>
+                <p class="mt-1 text-[13px] leading-snug text-slate-500">
+                    Upload your certificate of completion from the Assigned Trainings tab.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Training modal -->
+    <div
+        id="addTrainingModal"
+        data-modal
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+        aria-hidden="true"
+        class="no-print pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 opacity-0 transition-opacity duration-200"
+    >
+        <div
+            data-modal-panel
+            class="add-training-modal-panel max-h-[90vh] w-full max-w-2xl scale-95 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl transition-transform duration-200"
+        >
+            <div class="mb-5 flex items-center justify-between">
+                <h2 id="modalTitle" class="text-xl font-bold text-[#1B2559]">Add New Training</h2>
+                <button
+                    type="button"
+                    data-modal-close
+                    aria-label="Close"
+                    class="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                >
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+
+            <form id="trainingForm" class="space-y-4">
+                @csrf
+
+                <div class="flex flex-col">
+                    <label for="trainingName" class="mb-1.5 text-sm font-bold text-[#1B2559]">Training/Event Name <span class="required-marker" aria-hidden="true">*</span></label>
+                    <input
+                        type="text" id="trainingName" name="trainingName" required
+                        placeholder="e.g., Leadership for Multi-Center Teams"
+                        class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm transition
+                               focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                    >
+                </div>
+
+                <div class="flex flex-col">
+                    <label for="trainingVenue" class="mb-1.5 text-sm font-bold text-[#1B2559]">Venue <span class="required-marker" aria-hidden="true">*</span></label>
+                    <input
+                        type="text" id="trainingVenue" name="trainingVenue" required
+                        placeholder="e.g., ADZU Main Campus"
+                        class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm transition
+                               focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                    >
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="flex flex-col">
+                        <label for="trainingStartDate" class="mb-1.5 text-sm font-bold text-[#1B2559]">Start Date <span class="required-marker" aria-hidden="true">*</span></label>
+                        <input
+                            type="date" id="trainingStartDate" name="trainingStartDate" required
+                            class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm transition
+                                   focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                        >
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="trainingEndDate" class="mb-1.5 text-sm font-bold text-[#1B2559]">End Date <span class="required-marker" aria-hidden="true">*</span></label>
+                        <input
+                            type="date" id="trainingEndDate" name="trainingEndDate" required
+                            class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm transition
+                                   focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                        >
+                    </div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="flex flex-col">
+                        <label for="trainingNature" class="mb-1.5 text-sm font-bold text-[#1B2559]">Nature <span class="required-marker" aria-hidden="true">*</span></label>
+                        <select
+                            id="trainingNature" name="trainingNature" required
+                            class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm transition
+                                   focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                        >
+                            <option value="">Select nature</option>
+                            <option value="Internal">Internal</option>
+                            <option value="External">External</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="trainingScope" class="mb-1.5 text-sm font-bold text-[#1B2559]">Scope <span class="required-marker" aria-hidden="true">*</span></label>
+                        <select
+                            id="trainingScope" name="trainingScope" required
+                            class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm transition
+                                   focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                        >
+                            <option value="">Select scope</option>
+                            <option value="Local">Local</option>
+                            <option value="Regional">Regional</option>
+                            <option value="National">National</option>
+                            <option value="International">International</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-col">
+                    <label for="trainingCategory" class="mb-1.5 text-sm font-bold text-[#1B2559]">Category <span class="required-marker" aria-hidden="true">*</span></label>
+                    <select
+                        id="trainingCategory" name="trainingCategory" required
+                        class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm transition
+                               focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                    >
+                        <option value="">Select category</option>
+                        @foreach ($trainingCategories as $category)
+                            <option value="{{ $category }}">{{ $category }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="flex flex-col">
+                    <label for="trainingRecordType" class="mb-1.5 text-sm font-bold text-[#1B2559]">Record type <span class="required-marker" aria-hidden="true">*</span></label>
+                    <select
+                        id="trainingRecordType" name="trainingRecordType" required
+                        class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm transition
+                               focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                    >
+                        <option value="Attended">Attended</option>
+                        <option value="Conducted">Conducted</option>
+                    </select>
+                </div>
+
+                <fieldset class="flex flex-col">
+                    <legend class="mb-1.5 text-sm font-bold text-[#1B2559]">Roles (Select all that apply) <span class="required-marker" aria-hidden="true">*</span></legend>
+                    <div class="mt-1 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2.5">
+                        @foreach ($trainingRoles as $role)
+                            <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#1B2559]">
+                                <input
+                                    type="checkbox" name="roles[]" value="{{ $role }}"
+                                    class="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#4318FF]"
+                                >
+                                {{ $role }}
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+
+                <div class="flex flex-col">
+                    <label for="trainingDescription" class="mb-1.5 text-sm font-bold text-[#1B2559]">Description (Optional)</label>
+                    <textarea
+                        id="trainingDescription" name="trainingDescription" rows="3"
+                        placeholder="Additional details about the training..."
+                        class="min-h-20 resize-y rounded-lg border border-slate-300 px-3 py-2.5 text-sm transition
+                               focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                    ></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button
+                        type="button" data-modal-close
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#707EAE] px-4
+                               text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#5f6c99]
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#707EAE]"
+                    >
+                        <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-4
+                               text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#059669]
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/40 focus-visible:ring-offset-2"
+                    >
+                        <i data-lucide="save" class="h-4 w-4" aria-hidden="true"></i>
+                        Save Training
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Training details modal (populated from the selected row) -->
+    <div
+        id="trainingDetailsModal"
+        data-modal
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="trainingDetailsTitle"
+        aria-hidden="true"
+        class="no-print pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 opacity-0 transition-opacity duration-200"
+    >
+        <div
+            data-modal-panel
+            class="max-h-[90vh] w-full max-w-4xl scale-95 overflow-y-auto rounded-2xl border-[3px] border-[#1A237E]
+                   bg-white shadow-2xl transition-transform duration-200"
+        >
+            <header class="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-7">
+                <div class="flex min-w-0 items-center gap-3">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] text-[#4318FF]">
+                        <i data-lucide="graduation-cap" class="h-6 w-6" aria-hidden="true"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h2 id="trainingDetailsTitle" class="text-[20px] font-bold leading-tight text-[#1B2559]">
+                            Training Details
+                        </h2>
+                        <p class="mt-0.5 text-[12px] leading-snug text-slate-500">
+                            Complete information about this training record.
+                        </p>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    data-modal-close
+                    aria-label="Close training details"
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-50 text-[#1B2559]
+                           transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2
+                           focus-visible:ring-[#4318FF]/40"
+                >
+                    <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <div class="space-y-4 p-5 sm:p-6">
+                <section class="flex items-center justify-between gap-4 rounded-xl bg-gradient-to-r from-[#EEF2FF] to-[#E3DEFF] px-4 py-4 sm:px-5">
+                    <div class="min-w-0">
+                        <h3 id="detailTitle" class="text-[17px] font-bold leading-tight text-[#1B2559]"></h3>
+                        <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
+                            <i data-lucide="circle-check" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                            <span id="detailStatus"></span>
+                        </span>
+                    </div>
+                    <span class="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/70 text-[#4318FF] sm:flex">
+                        <i data-lucide="award" class="h-8 w-8" aria-hidden="true"></i>
+                    </span>
+                </section>
+
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <section class="rounded-xl border border-[#E0E7FF] bg-[#FAFAFF] p-4">
+                        <h3 class="flex items-center gap-2 text-[13px] font-bold text-[#1B2559]">
+                            <i data-lucide="clipboard-list" class="h-4 w-4 text-[#4318FF]" aria-hidden="true"></i>
+                            Training Information
+                        </h3>
+                        <dl class="mt-3 space-y-2 text-[11px] text-[#1B2559]">
+                            <div class="grid grid-cols-[6.5rem_1fr] gap-2">
+                                <dt class="text-slate-500">Venue:</dt>
+                                <dd id="detailVenue"></dd>
+                            </div>
+                            <div class="grid grid-cols-[6.5rem_1fr] gap-2">
+                                <dt class="text-slate-500">Category:</dt>
+                                <dd id="detailCategory"></dd>
+                            </div>
+                            <div class="grid grid-cols-[6.5rem_1fr] gap-2">
+                                <dt class="text-slate-500">Nature:</dt>
+                                <dd id="detailNature"></dd>
+                            </div>
+                            <div class="grid grid-cols-[6.5rem_1fr] gap-2">
+                                <dt class="text-slate-500">Scope:</dt>
+                                <dd id="detailScope"></dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <section class="rounded-xl border border-[#E0E7FF] bg-[#FAFAFF] p-4">
+                        <h3 class="flex items-center gap-2 text-[13px] font-bold text-[#1B2559]">
+                            <i data-lucide="calendar-days" class="h-4 w-4 text-[#4318FF]" aria-hidden="true"></i>
+                            Schedule
+                        </h3>
+                        <dl class="mt-3 space-y-2 text-[11px] text-[#1B2559]">
+                            <div class="grid grid-cols-[6.5rem_1fr] gap-2">
+                                <dt class="text-slate-500">Start Date:</dt>
+                                <dd id="detailStart"></dd>
+                            </div>
+                            <div class="grid grid-cols-[6.5rem_1fr] gap-2">
+                                <dt class="text-slate-500">End Date:</dt>
+                                <dd id="detailEnd"></dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <section class="rounded-xl border border-[#E0E7FF] bg-[#FAFAFF] p-4">
+                        <h3 class="flex items-center gap-2 text-[13px] font-bold text-[#1B2559]">
+                            <i data-lucide="users-round" class="h-4 w-4 text-[#4318FF]" aria-hidden="true"></i>
+                            Participation Details
+                        </h3>
+                        <dl class="mt-3 space-y-2 text-[11px] text-[#1B2559]">
+                            <div class="grid grid-cols-[6.5rem_1fr] gap-2">
+                                <dt class="text-slate-500">Record Type:</dt>
+                                <dd id="detailType"></dd>
+                            </div>
+                            <div class="grid grid-cols-[6.5rem_1fr] gap-2">
+                                <dt class="text-slate-500">Role:</dt>
+                                <dd id="detailRole"></dd>
+                            </div>
+                            <div class="grid grid-cols-[6.5rem_1fr] gap-2">
+                                <dt class="text-slate-500">Status:</dt>
+                                <dd id="detailStatusText" class="font-semibold text-emerald-700"></dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <section class="rounded-xl border border-[#E0E7FF] bg-[#FAFAFF] p-4">
+                        <h3 class="flex items-center gap-2 text-[13px] font-bold text-[#1B2559]">
+                            <i data-lucide="info" class="h-4 w-4 text-[#4318FF]" aria-hidden="true"></i>
+                            Additional Information
+                        </h3>
+                        <dl class="mt-3 space-y-2 text-[11px] text-[#1B2559]">
+                            <div class="grid grid-cols-[6.5rem_1fr] gap-2">
+                                <dt class="text-slate-500">Description:</dt>
+                                <dd id="detailDescription"></dd>
+                            </div>
+                            <div class="grid grid-cols-[6.5rem_1fr] gap-2">
+                                <dt class="text-slate-500">Record Created:</dt>
+                                <dd id="detailCreated"></dd>
+                            </div>
+                        </dl>
+                    </section>
+                </div>
+
+                <section class="rounded-xl border border-[#E0E7FF] bg-[#FAFAFF] p-4">
+                    <h3 class="flex items-center gap-2 text-[13px] font-bold text-[#1B2559]">
+                        <i data-lucide="file-text" class="h-4 w-4 text-[#4318FF]" aria-hidden="true"></i>
+                        Certificate Files
+                    </h3>
+                    <p id="detailFiles" class="mt-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-[#1B2559]"></p>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete training modal -->
+    <div
+        id="deleteTrainingModal"
+        data-modal
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deleteTrainingTitle"
+        aria-describedby="deleteTrainingDescription"
+        aria-hidden="true"
+        class="no-print pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 opacity-0 transition-opacity duration-200"
+    >
+        <div
+            data-modal-panel
+            class="w-full max-w-sm scale-95 rounded-2xl border-[4px] border-[#1A237E] bg-white p-6 text-center
+                   shadow-xl transition-transform duration-200"
+        >
+            <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-[#EF4444]">
+                <i data-lucide="triangle-alert" class="h-6 w-6" aria-hidden="true"></i>
+            </span>
+            <h2 id="deleteTrainingTitle" class="mt-3 text-[18px] font-bold text-[#1B2559]">
+                Delete Training?
+            </h2>
+            <p id="deleteTrainingDescription" class="mt-1 text-[13px] text-slate-500">
+                This action cannot be undone.
+            </p>
+            <div class="mt-5 flex justify-center gap-2">
+                <button
+                    type="button"
+                    id="confirmDeleteTrainingButton"
+                    class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#EF4444] px-4 text-[11px]
+                           font-bold text-white shadow-sm transition hover:bg-[#DC2626]
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30"
+                >
+                    <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
+                    Delete
+                </button>
+                <button
+                    type="button"
+                    data-modal-close
+                    class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#707EAE] px-4 text-[11px]
+                           font-bold text-white shadow-sm transition hover:bg-[#5f6c99]
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-[#707EAE]/40"
+                >
+                    <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Training modal -->
+    <div
+        id="assignTrainingModal"
+        data-modal
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="assignTrainingTitle"
+        aria-hidden="true"
+        class="no-print pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 opacity-0 transition-opacity duration-200"
+    >
+        <div
+            data-modal-panel
+            class="w-full max-w-[560px] scale-95 rounded-2xl border-[4px] border-[#1A237E] bg-white p-6 shadow-xl transition-transform duration-200"
+        >
+            <div class="mb-5 flex items-center justify-between gap-4">
+                <h2 id="assignTrainingTitle" class="text-xl font-bold text-[#1B2559]">
+                    Assign Training to {{ $officeCode }} Staff
+                </h2>
+                <button
+                    type="button"
+                    data-modal-close
+                    aria-label="Close"
+                    class="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                >
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+
+            <form id="assignTrainingForm" class="space-y-4">
+                @csrf
+
+                <div class="flex flex-col">
+                    <label for="assignTrainingTitleInput" class="mb-1.5 text-sm font-bold text-[#1B2559]">
+                        Training title <span class="required-marker" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                        type="text" id="assignTrainingTitleInput" name="trainingTitle" required
+                        placeholder="e.g., Leadership for Multi-Center Teams"
+                        class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm transition
+                               focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                    >
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="flex flex-col">
+                        <label for="assignStartDate" class="mb-1.5 text-sm font-bold text-[#1B2559]">
+                            Start date <span class="text-[11px] font-medium text-slate-400">(optional)</span>
+                        </label>
+                        <input
+                            type="date" id="assignStartDate" name="startDate"
+                            class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm transition
+                                   focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                        >
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="assignEndDate" class="mb-1.5 text-sm font-bold text-[#1B2559]">
+                            End date <span class="text-[11px] font-medium text-slate-400">(optional)</span>
+                        </label>
+                        <input
+                            type="date" id="assignEndDate" name="endDate"
+                            class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm transition
+                                   focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                        >
+                    </div>
+                </div>
+
+                <div class="flex flex-col">
+                    <label for="assignRole" class="mb-1.5 text-sm font-bold text-[#1B2559]">Role</label>
+                    <select
+                        id="assignRole" name="role"
+                        class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm transition
+                               focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
+                    >
+                        @foreach ($assignmentRoles as $role)
+                            <option value="{{ $role }}">{{ $role }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <fieldset class="flex flex-col">
+                    <legend class="mb-1.5 text-sm font-bold text-[#1B2559]">
+                        Staff members <span class="required-marker" aria-hidden="true">*</span>
+                    </legend>
+                    <div class="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        @foreach ($staffMembers as $member)
+                            <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#1B2559]">
+                                <input
+                                    type="checkbox" name="staff[]" value="{{ $member }}"
+                                    class="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#10B981]"
+                                >
+                                {{ $member }}
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button
+                        type="button" data-modal-close
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#EF4444] px-4
+                               text-[11px] font-bold text-white shadow-sm transition hover:bg-[#DC2626]
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]/40"
+                    >
+                        <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-4
+                               text-[11px] font-bold text-white shadow-sm transition hover:bg-[#059669]
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
+                    >
+                        <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
+                        Create assignment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Frontend-only feedback toast -->
+    <div
+        id="trainingToast"
+        role="status"
+        aria-live="polite"
+        class="pointer-events-none fixed bottom-4 right-4 z-[60] hidden max-w-[360px]"
+    >
+        <div class="flex items-start gap-2.5 rounded-xl border border-[#10B981]/40 bg-white px-4 py-3 shadow-lg">
+            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ECFDF5] text-[#10B981]">
+                <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
+            </span>
+            <p id="trainingToastText" class="text-[12px] font-semibold leading-snug text-[#1B2559]"></p>
+        </div>
+    </div>
+@endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* ------------------------------------------------------------
+               Section tabs: mouse, keyboard, and ARIA state.
+            ------------------------------------------------------------ */
+            const tabs = [...document.querySelectorAll('[data-tab]')];
+            const panels = [...document.querySelectorAll('[data-tab-panel]')];
+
+            const setActiveTab = (tab) => {
+                tabs.forEach((item) => {
+                    const active = item === tab;
+                    item.setAttribute('aria-selected', String(active));
+                    item.tabIndex = active ? 0 : -1;
+                });
+
+                panels.forEach((panel) => {
+                    panel.classList.toggle('hidden', panel.dataset.tabPanel !== tab.dataset.tab);
+                });
+            };
+
+            tabs.forEach((tab, index) => {
+                tab.addEventListener('click', () => setActiveTab(tab));
+
+                tab.addEventListener('keydown', (event) => {
+                    let next = null;
+
+                    if (event.key === 'ArrowRight') {
+                        next = tabs[(index + 1) % tabs.length];
+                    } else if (event.key === 'ArrowLeft') {
+                        next = tabs[(index - 1 + tabs.length) % tabs.length];
+                    } else if (event.key === 'Home') {
+                        next = tabs[0];
+                    } else if (event.key === 'End') {
+                        next = tabs[tabs.length - 1];
+                    }
+
+                    if (next) {
+                        event.preventDefault();
+                        setActiveTab(next);
+                        next.focus();
+                    }
+                });
+            });
+
+            /* ------------------------------------------------------------
+               Filters and live count.
+            ------------------------------------------------------------ */
+            const filterRole = document.getElementById('filterRole');
+            const filterCategory = document.getElementById('filterCategory');
+            const filterNature = document.getElementById('filterNature');
+            const filterRecordType = document.getElementById('filterRecordType');
+            const countLabel = document.getElementById('trainingCount');
+            const emptyRow = document.getElementById('trainingEmptyRow');
+            const tableBody = document.getElementById('trainingsBody');
+            const getRows = () => [...(tableBody?.querySelectorAll('[data-training-row]') ?? [])];
+
+            const applyFilters = () => {
+                const role = filterRole?.value ?? '';
+                const category = filterCategory?.value ?? '';
+                const nature = filterNature?.value ?? '';
+                const type = filterRecordType?.value ?? '';
+                let visible = 0;
+
+                getRows().forEach((row) => {
+                    const show = (!role || row.dataset.role === role)
+                        && (!category || row.dataset.category === category)
+                        && (!nature || row.dataset.nature === nature)
+                        && (!type || row.dataset.type === type);
+
+                    row.classList.toggle('hidden', !show);
+
+                    if (show) {
+                        visible += 1;
+                    }
+                });
+
+                if (countLabel) {
+                    countLabel.textContent = String(visible);
+                }
+
+                emptyRow?.classList.toggle('hidden', visible !== 0);
+            };
+
+            [filterRole, filterCategory, filterNature, filterRecordType].forEach((select) => {
+                select?.addEventListener('change', applyFilters);
+            });
+
+            applyFilters();
+
+            /* ------------------------------------------------------------
+               Modals (reusable): data-modal-open="id", data-modal,
+               data-modal-panel, data-modal-close.
+            ------------------------------------------------------------ */
+            let lastOpener = null;
+            let pendingDeleteRow = null;
+
+            const openModal = (id, opener) => {
+                const modal = document.getElementById(id);
+
+                if (!modal) {
+                    return;
+                }
+
+                lastOpener = opener || null;
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                modal.querySelector('[data-modal-panel]')?.classList.replace('scale-95', 'scale-100');
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.classList.add('overflow-hidden');
+
+                const focusTarget = modal.querySelector('input:not([type="hidden"]), select, textarea')
+                    || modal.querySelector('[data-modal-close]');
+                focusTarget?.focus();
+            };
+
+            const closeModal = (modal) => {
+                if (!modal) {
+                    return;
+                }
+
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                modal.querySelector('[data-modal-panel]')?.classList.replace('scale-100', 'scale-95');
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.classList.remove('overflow-hidden');
+                lastOpener?.focus();
+            };
+
+            document.querySelectorAll('[data-modal-open]').forEach((button) => {
+                button.addEventListener('click', () => openModal(button.dataset.modalOpen, button));
+            });
+
+            document.querySelectorAll('[data-modal]').forEach((modal) => {
+                modal.querySelectorAll('[data-modal-close]').forEach((button) => {
+                    button.addEventListener('click', () => closeModal(modal));
+                });
+
+                modal.addEventListener('click', (event) => {
+                    if (event.target === modal) {
+                        closeModal(modal);
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key !== 'Escape') {
+                    return;
+                }
+
+                document.querySelectorAll('[data-modal][aria-hidden="false"]').forEach(closeModal);
+            });
+
+            /* ------------------------------------------------------------
+               Toast feedback (frontend only).
+            ------------------------------------------------------------ */
+            const toast = document.getElementById('trainingToast');
+            const toastText = document.getElementById('trainingToastText');
+            let toastTimer = null;
+
+            const showToast = (message) => {
+                if (!toast || !toastText) {
+                    return;
+                }
+
+                toastText.textContent = message;
+                toast.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.add('hidden'), 3600);
+            };
+
+            /* ------------------------------------------------------------
+               Training details: populate from the clicked row.
+            ------------------------------------------------------------ */
+            const setText = (id, value) => {
+                const element = document.getElementById(id);
+                if (element) element.textContent = value;
+            };
+
+            document.querySelectorAll('[data-view-training]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    const row = button.closest('[data-training-row]');
+
+                    if (!row) {
+                        return;
+                    }
+
+                    setText('detailTitle', row.dataset.title);
+                    setText('detailStatus', row.dataset.status);
+                    setText('detailVenue', row.dataset.venue);
+                    setText('detailCategory', row.dataset.category);
+                    setText('detailNature', row.dataset.nature);
+                    setText('detailScope', row.dataset.scope);
+                    setText('detailStart', row.dataset.start);
+                    setText('detailEnd', row.dataset.end);
+                    setText('detailType', row.dataset.type);
+                    setText('detailRole', row.dataset.role);
+                    setText('detailStatusText', row.dataset.status);
+                    setText('detailDescription', row.dataset.description);
+                    setText('detailCreated', row.dataset.created);
+                    setText('detailFiles', row.dataset.files);
+
+                    openModal('trainingDetailsModal', button);
+                });
+            });
+
+            /* ------------------------------------------------------------
+               Delete flow.
+            ------------------------------------------------------------ */
+            document.querySelectorAll('[data-delete-training]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    pendingDeleteRow = button.closest('[data-training-row]');
+                    openModal('deleteTrainingModal', button);
+                });
+            });
+
+            document.getElementById('confirmDeleteTrainingButton')?.addEventListener('click', () => {
+                pendingDeleteRow?.remove();
+                pendingDeleteRow = null;
+
+                closeModal(document.getElementById('deleteTrainingModal'));
+                applyFilters();
+                showToast('Training record deleted.');
+            });
+
+            /* ------------------------------------------------------------
+               Add training: prototype only, so reset and close on save.
+            ------------------------------------------------------------ */
+            const trainingForm = document.getElementById('trainingForm');
+
+            trainingForm?.addEventListener('submit', (event) => {
+                event.preventDefault();
+                trainingForm.reset();
+                closeModal(document.getElementById('addTrainingModal'));
+                showToast('Training saved to your records.');
+            });
+
+            /* ------------------------------------------------------------
+               Assigned to my staff: create assignments (frontend only).
+            ------------------------------------------------------------ */
+            const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+            }[character]));
+
+            const initialsOf = (name) => {
+                const parts = String(name).trim().split(/\s+/).filter(Boolean);
+                const first = parts[0]?.[0] ?? '';
+                const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+
+                return (first + last).toUpperCase();
+            };
+
+            const formatAssignmentDate = (value) => {
+                if (!value) return '';
+
+                const parsed = new Date(`${value}T00:00:00`);
+
+                return Number.isNaN(parsed.getTime())
+                    ? value
+                    : parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            };
+
+            const formatAssignmentRange = (start, end) => {
+                const from = formatAssignmentDate(start);
+                const to = formatAssignmentDate(end);
+
+                if (from && to && from !== to) return `${from} – ${to}`;
+
+                return from || to || '—';
+            };
+
+            const assignmentForm = document.getElementById('assignTrainingForm');
+            const assignmentsBody = document.getElementById('staffAssignmentsBody');
+            const assignmentsEmpty = document.getElementById('staffAssignmentsEmpty');
+
+            assignmentForm?.addEventListener('submit', (event) => {
+                event.preventDefault();
+
+                const title = document.getElementById('assignTrainingTitleInput')?.value.trim() ?? '';
+                const start = document.getElementById('assignStartDate')?.value ?? '';
+                const end = document.getElementById('assignEndDate')?.value ?? '';
+                const role = document.getElementById('assignRole')?.value ?? 'Participant';
+                const selected = [...assignmentForm.querySelectorAll('input[name="staff[]"]:checked')]
+                    .map((checkbox) => checkbox.value);
+
+                if (!title) return;
+
+                if (selected.length === 0) {
+                    showToast('Select at least one staff member.');
+                    return;
+                }
+
+                selected.forEach((name) => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-t border-slate-100 transition-colors hover:bg-[#FAFBFF]';
+                    row.innerHTML = `
+                        <td class="px-3 py-3 text-[12px] font-semibold leading-[16px] text-[#1B2559]">
+                            <div class="flex items-center gap-2">
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] text-[9px] font-bold text-[#1A237E]">
+                                    ${escapeHtml(initialsOf(name))}
+                                </span>
+                                <span class="truncate">${escapeHtml(name)}</span>
+                            </div>
+                        </td>
+                        <td class="px-3 py-3 text-[11px] leading-[16px] text-slate-600">${escapeHtml(title)}</td>
+                        <td class="px-3 py-3 text-[11px] leading-[16px] text-slate-500">${escapeHtml(role)}</td>
+                        <td class="px-3 py-3 text-[11px] leading-[16px] text-slate-500">${escapeHtml(formatAssignmentRange(start, end))}</td>
+                        <td class="px-3 py-3">
+                            <span class="inline-flex items-center gap-1 rounded-full bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-bold text-[#B45309] ring-1 ring-inset ring-[#F59E0B]/30">
+                                Pending
+                            </span>
+                        </td>
+                        <td class="px-3 py-3 text-[11px] leading-[16px] text-slate-500">—</td>`;
+
+                    if (assignmentsBody) {
+                        assignmentsBody.insertBefore(row, assignmentsEmpty ?? null);
+                    }
+                });
+
+                assignmentsEmpty?.classList.add('hidden');
+                assignmentForm.reset();
+                closeModal(document.getElementById('assignTrainingModal'));
+                showToast(`Training assigned to ${selected.length} ${selected.length === 1 ? 'staff member' : 'staff members'}.`);
+            });
+
+            /* ------------------------------------------------------------
+               Export the visible table as an Excel-compatible file.
+            ------------------------------------------------------------ */
+            document.getElementById('exportButton')?.addEventListener('click', () => {
+                const table = document.getElementById('trainingsTable');
+
+                if (!table) {
+                    return;
+                }
+
+                const headers = [...table.querySelectorAll('thead th')]
+                    .filter((cell) => !cell.classList.contains('no-print'))
+                    .map((cell) => cell.innerText.trim());
+
+                const bodyRows = getRows()
+                    .filter((row) => !row.classList.contains('hidden'))
+                    .map((row) => [...row.querySelectorAll('td')]
+                        .filter((cell) => !cell.classList.contains('no-print'))
+                        .map((cell) => cell.innerText.trim()));
+
+                const escapeCell = (value) => String(value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+
+                const html = `
+                    <html xmlns:x="urn:schemas-microsoft-com:office:excel">
+                    <head><meta charset="utf-8"></head>
+                    <body>
+                        <table border="1">
+                            <thead><tr>${headers.map((header) => `<th>${escapeCell(header)}</th>`).join('')}</tr></thead>
+                            <tbody>${bodyRows.map((cells) => `<tr>${cells.map((cell) => `<td>${escapeCell(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+                        </table>
+                    </body>
+                    </html>`;
+
+                const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+
+                link.href = url;
+                link.download = 'my-trainings.xls';
+                link.click();
+
+                URL.revokeObjectURL(url);
+                showToast('Excel export downloaded.');
+            });
+
+            document.getElementById('printButton')?.addEventListener('click', () => window.print());
+        });
+    </script>
+@endpush
