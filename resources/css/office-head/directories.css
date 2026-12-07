@@ -1,0 +1,114 @@
+
+/* Top-level tabs inside the staff card */
+.tab-btn {
+    color: #64748B;
+    border-bottom: 3px solid transparent;
+    transition: color .15s ease, border-color .15s ease;
+}
+
+.tab-btn:hover {
+    color: #1B2559;
+}
+
+.tab-btn.is-active {
+    color: #1A237E;
+    border-bottom-color: #4318FF;
+}
+
+/* Role filter chips */
+.chip-btn {
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.chip-btn:hover {
+    background: #F8FAFF;
+}
+
+.chip-btn.is-active {
+    background: #1A237E;
+    border-color: #1A237E;
+    color: #FFFFFF;
+}
+
+.chip-btn.is-active:hover {
+    background: #1A237E;
+}
+
+.chip-btn.is-active [data-chip-count] {
+    background: rgba(255, 255, 255, .2);
+    color: #FFFFFF;
+}
+
+/* Training accordion */
+.acc-item {
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.acc-item.is-open {
+    border-color: #C7D2FE;
+    box-shadow: inset 3px 0 0 #4318FF;
+}
+
+.goto-item:hover {
+    background: #F8FAFF;
+}
+
+.flash {
+    animation: flashRow 1.4s ease-out;
+}
+
+@keyframes flashRow {
+    0% { background-color: #E0E7FF; }
+    100% { background-color: #FFFFFF; }
+}
+
+.panel-in {
+    animation: panelIn .18s ease-out;
+}
+
+@keyframes panelIn {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flash, .panel-in { animation: none; }
+}
+
+@media print {
+    #sidebar,
+    #sidebarOverlay,
+    header,
+    .no-print,
+    button[aria-label="Notifications"] {
+        display: none !important;
+    }
+
+    body {
+        background: #FFFFFF;
+    }
+
+    main {
+        padding: 0 !important;
+    }
+
+    .print-card {
+        border-width: 1px !important;
+        box-shadow: none !important;
+    }
+
+    .print-table {
+        min-width: 0 !important;
+    }
+
+    /* Print everything: collapsed trainings, filtered rows, inactive tabs */
+    [data-training-panel].hidden,
+    [data-tab-panel].hidden,
+    [data-events-panel-item].hidden {
+        display: block !important;
+    }
+
+    .acc-item {
+        break-inside: avoid;
+    }
+}

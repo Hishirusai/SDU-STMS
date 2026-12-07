@@ -50,3 +50,33 @@ Route::view('/office-head/my-competencies', 'office-head.my-competencies')->name
 Route::view('/office-head/reports', 'office-head.reports')->name('office-head.reports');
 
 Route::view('/office-head/profile', 'office-head.profile')->name('office-head.profile');
+
+Route::redirect('/unit-director', '/unit-director/dashboard');
+
+Route::view('/unit-director/dashboard', 'unit-director.dashboard')->name('unit-director.dashboard');
+
+Route::view('/unit-director/directories', 'unit-director.directories')->name('unit-director.directories');
+
+Route::view('/unit-director/partners', 'unit-director.partners')->name('unit-director.partners');
+
+Route::view('/unit-director/pending-approvals', 'unit-director.pending-approvals')->name('unit-director.pending-approvals');
+
+Route::view('/unit-director/trainings', 'unit-director.trainings')->name('unit-director.trainings');
+
+Route::view('/unit-director/evaluations', 'unit-director.evaluations')->name('unit-director.evaluations');
+
+Route::view('/unit-director/training-assignments', 'unit-director.training-assignments')->name('unit-director.training-assignments');
+
+Route::view('/unit-director/find-staff-competency', 'unit-director.find-staff-competency')->name('unit-director.find-staff-competency');
+
+Route::redirect('/unit-director/catalogs', '/unit-director/catalogs/training-categories')->name('unit-director.catalogs');
+
+Route::view('/unit-director/catalogs/training-categories', 'unit-director.catalogs', ['section' => 'training-categories'])->name('unit-director.catalogs.training-categories');
+
+Route::view('/unit-director/catalogs/knowledge-categories', 'unit-director.catalogs', ['section' => 'knowledge-categories'])->name('unit-director.catalogs.knowledge-categories');
+
+Route::view('/unit-director/catalogs/competencies', 'unit-director.catalogs', ['section' => 'competencies'])->name('unit-director.catalogs.competencies');
+
+Route::view('/unit-director/profile', 'unit-director.profile')->name('unit-director.profile');
+
+Route::view('/unit-director/reports', 'unit-director.reports')->name('unit-director.reports');

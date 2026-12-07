@@ -1,0 +1,165 @@
+
+.tab-button {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.add-training-cta {
+    border: 2px dashed #5B5BD6;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+.add-training-cta:hover {
+    box-shadow: 0 5px 12px -8px rgba(26, 35, 126, 0.35);
+    transform: translateY(-2px);
+}
+
+.add-training-cta:active {
+    transform: translateY(0);
+    }
+
+.add-training-cta-title {
+    color: #1A237E;
+}
+
+.add-training-cta-description {
+    color: #64748B;
+}
+
+.add-training-modal-panel {
+    border: 4px solid #1A237E;
+}
+
+.required-marker {
+    color: #DC2626;
+}
+
+.tab-button[aria-selected="true"] {
+    border-color: #1A237E;
+    background-color: #1A237E;
+    color: #FFFFFF;
+}
+
+.tab-button[aria-selected="false"] {
+    border-color: #CBD5E1;
+    background-color: #FFFFFF;
+    color: #1B2559;
+}
+
+.tab-button[aria-selected="false"]:hover {
+    background-color: #F8FAFC;
+}
+
+@media (max-width: 1023px) {
+    .training-responsive-table {
+        display: block;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .training-responsive-table colgroup {
+        display: none;
+    }
+
+    .training-responsive-table thead {
+        display: none;
+    }
+
+    .training-responsive-table tbody {
+        display: grid;
+        gap: 0.75rem;
+        padding: 0.75rem;
+    }
+
+    .training-responsive-table tbody tr:not(.training-empty-row) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        border: 1px solid #E2E8F0;
+        border-radius: 0.75rem;
+        background: #FFFFFF;
+        padding: 0.875rem;
+    }
+
+    .training-responsive-table tbody tr:not(.training-empty-row) td {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 0.25rem;
+        border: 0;
+        padding: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .training-responsive-table tbody tr:not(.training-empty-row) td::before {
+        color: #64748B;
+        font-size: 0.625rem;
+        font-weight: 700;
+        line-height: 1rem;
+        text-transform: uppercase;
+    }
+
+    .training-responsive-table tbody tr:not(.training-empty-row) td:nth-child(1)::before { content: "Training / Event"; }
+    .training-responsive-table tbody tr:not(.training-empty-row) td:nth-child(2)::before { content: "Date"; }
+    .training-responsive-table tbody tr:not(.training-empty-row) td:nth-child(3)::before { content: "Role"; }
+    .training-responsive-table tbody tr:not(.training-empty-row) td:nth-child(4)::before { content: "Type"; }
+    .training-responsive-table tbody tr:not(.training-empty-row) td:nth-child(5)::before { content: "Category"; }
+    .training-responsive-table tbody tr:not(.training-empty-row) td:nth-child(6)::before { content: "Venue"; }
+    .training-responsive-table tbody tr:not(.training-empty-row) td:nth-child(7)::before { content: "Certificate Files"; }
+    .training-responsive-table tbody tr:not(.training-empty-row) td:nth-child(8)::before { content: "Actions"; }
+
+    .training-responsive-table tbody tr:not(.training-empty-row) td:first-child,
+    .training-responsive-table tbody tr:not(.training-empty-row) td:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .training-responsive-table tbody tr.training-empty-row:not(.hidden) {
+        display: block;
+        border: 0;
+        padding: 0.5rem;
+    }
+
+    .training-responsive-table tbody tr.training-empty-row:not(.hidden) td {
+        display: block;
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .add-training-cta {
+        transition: none !important;
+    }
+
+    .tab-button,
+        [data-modal],
+        [data-modal-panel] {
+            transition: none !important;
+            }
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    #sidebar,
+    #sidebarOverlay {
+        display: none !important;
+    }
+
+    body {
+        background: #FFFFFF;
+    }
+
+    main {
+        padding: 0 !important;
+    }
+
+    .print-card {
+        border-width: 1px !important;
+        box-shadow: none !important;
+        }
+
+    .print-table {
+        min-width: 0 !important;
+    }
+}

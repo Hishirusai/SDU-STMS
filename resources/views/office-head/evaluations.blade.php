@@ -125,6 +125,13 @@
                     </div>
                 </div>
 
+                      <!-- Filters -->
+                <div class="no-print mt-4 flex flex-wrap items-end gap-x-4 gap-y-3">
+                    <p class="ml-auto self-end pb-1.5 text-[12px] font-bold text-[#1B2559]">
+                        <span id="evaluationCount">{{ count($evaluations) }}</span>
+                        <span id="evaluationCountLabel">{{ count($evaluations) === 1 ? 'training' : 'trainings' }}</span>
+                    </p>
+                </div>
                 <!-- Conducted trainings table -->
                 <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200">
                     <table id="evaluationsTable" class="w-full min-w-[980px] border-collapse text-left">

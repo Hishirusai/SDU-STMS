@@ -249,12 +249,12 @@
 
         /* Random background images (same as the login page) */
         const backgrounds = [
-            "{{ asset('images/Background_img.png') }}",
-            "{{ asset('images/Background_img1.png') }}",
-            "{{ asset('images/Background_img2.png') }}",
-            "{{ asset('images/Background_img3.png') }}",
-            "{{ asset('images/Background_img4.png') }}", 
-            "{{ asset('images/Background_img5.png') }}" 
+            "{{ asset('images/background/Background_img.png') }}",
+            "{{ asset('images/background/Background_img1.png') }}",
+            "{{ asset('images/background/Background_img2.png') }}",
+            "{{ asset('images/background/Background_img3.png') }}",
+            "{{ asset('images/background/Background_img4.png') }}", 
+            "{{ asset('images/background/Background_img5.png') }}" 
         ];
 
         const randomIndex = Math.floor(Math.random() * backgrounds.length);

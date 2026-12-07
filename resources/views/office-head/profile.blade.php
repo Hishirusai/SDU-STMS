@@ -74,7 +74,7 @@
         <!-- Activity summary -->
         <section
             aria-labelledby="activity-summary-heading"
-            class="profile-card rounded-xl border-[4px] border-[#1A237E] bg-white p-4 shadow-sm sm:p-6"
+            class="profile-card rounded-xl border border-[#3b5891] bg-white p-4 shadow-sm sm:p-6"
         >
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0">
@@ -119,7 +119,7 @@
             <!-- Profile / contact details -->
             <section
                 aria-labelledby="contact-details-heading"
-                class="profile-card rounded-xl border-[4px] border-[#1A237E] bg-white p-4 shadow-sm sm:p-6"
+                class="profile-card rounded-xl border border-[#3b5891] bg-white p-4 shadow-sm sm:p-6"
             >
                 <div class="flex items-center gap-3">
                     <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1A237E] text-[15px] font-bold text-white shadow-sm">
@@ -240,7 +240,7 @@
             <!-- Change password -->
             <section
                 aria-labelledby="change-password-heading"
-                class="profile-card rounded-xl border-[4px] border-[#1A237E] bg-white p-4 shadow-sm sm:p-6"
+                class="profile-card rounded-xl border border-[#3b5891] bg-white p-4 shadow-sm sm:p-6"
             >
                 <div class="flex items-start gap-3">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4318FF]">

@@ -157,7 +157,7 @@
                 <div class="sidebar-label ml-4 min-w-0 flex-1">
                     <p class="text-[25px] font-bold uppercase leading-none tracking-wide text-white">Staff</p>
                     <p class="sidebar-office mt-0.5 text-[15px] leading-none text-white">{{ $selectedOffice }}</p>
-                    <p class="sidebar-tagline mt-1.5 text-[12px] leading-snug text-white/80">Staff Training and Management System</p>
+                    <p class="sidebar-tagline mt-1.5 text-[11px] leading-snug text-white/80">Staff Training and Management System</p>
                 </div>
 
                 <button

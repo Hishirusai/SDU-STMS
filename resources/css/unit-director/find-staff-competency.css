@@ -1,0 +1,94 @@
+.required-marker {
+    color: #DC2626;
+}
+
+.competency-row {
+    cursor: pointer;
+}
+
+.competency-row:focus-visible {
+    outline: 2px solid #4318FF;
+    outline-offset: -2px;
+}
+
+@media (max-width: 1023px) {
+    .competency-responsive-table {
+        display: block;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .competency-responsive-table colgroup,
+    .competency-responsive-table thead {
+        display: none;
+    }
+
+    .competency-responsive-table tbody {
+        display: grid;
+        gap: 0.75rem;
+        padding: 0.75rem;
+    }
+
+    .competency-responsive-table tbody tr:not(.competency-empty-row) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        border: 1px solid #E2E8F0;
+        border-radius: 0.75rem;
+        background: #FFFFFF;
+        padding: 0.875rem;
+    }
+
+    .competency-responsive-table tbody tr:not(.competency-empty-row) td {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 0.25rem;
+        border: 0;
+        padding: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .competency-responsive-table tbody tr:not(.competency-empty-row) td::before {
+        color: #64748B;
+        font-size: 0.625rem;
+        font-weight: 700;
+        line-height: 1rem;
+        text-transform: uppercase;
+    }
+
+    .competency-responsive-table tbody tr:not(.competency-empty-row) td:nth-child(1) {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .competency-responsive-table tbody tr:not(.competency-empty-row) td:nth-child(1)::before { content: "Select"; }
+    .competency-responsive-table tbody tr:not(.competency-empty-row) td:nth-child(2)::before { content: "Name"; }
+    .competency-responsive-table tbody tr:not(.competency-empty-row) td:nth-child(3)::before { content: "Office"; }
+    .competency-responsive-table tbody tr:not(.competency-empty-row) td:nth-child(4)::before { content: "All competencies"; }
+    .competency-responsive-table tbody tr:not(.competency-empty-row) td:nth-child(5)::before { content: "Action"; }
+
+    .competency-responsive-table tbody tr:not(.competency-empty-row) td:nth-child(4),
+    .competency-responsive-table tbody tr:not(.competency-empty-row) td:nth-child(5) {
+        grid-column: 1 / -1;
+    }
+
+    .competency-responsive-table tbody tr.competency-empty-row {
+        display: block;
+        border: 0;
+        padding: 0.5rem;
+    }
+
+    .competency-responsive-table tbody tr.competency-empty-row td {
+        display: block;
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-modal],
+    [data-modal-panel] {
+        transition: none !important;
+    }
+}

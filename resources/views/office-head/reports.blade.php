@@ -145,50 +145,32 @@
 
                 <!-- Controls -->
                 <div class="no-print mt-4 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                    <p id="reportCount" class="shrink-0 text-[12px] font-bold text-[#1B2559]">
-                        {{ count($reports) }} report(s)
-                    </p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <p id="reportCount" class="shrink-0 text-[12px] font-bold text-[#1B2559]">
+                            {{ count($reports) }} report(s)
+                        </p>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label for="reportFilter" class="text-[12px] font-bold text-[#1B2559]">Filter:</label>
+                            <select
+                                id="reportFilter"
+                                class="h-9 min-w-40 rounded-lg border border-[#1A237E] bg-white px-3 text-[11px]
+                                       font-semibold text-[#1B2559] shadow-sm focus:outline-none
+                                       focus-visible:ring-2 focus-visible:ring-[#4318FF]/30"
+                            >
+                                <option value="all">All Actions</option>
+                                <option value="exported-report">Exported Report</option>
+                                <option value="removed-staff">Removed Staff (Directory)</option>
+                            </select>
+                        </div>
+                    </div>
 
                     <div class="flex flex-wrap items-center gap-2 xl:justify-end">
-                        <label for="reportFilter" class="sr-only">Filter reports</label>
-                        <select
-                            id="reportFilter"
-                            class="h-9 min-w-40 rounded-lg border border-[#1A237E] bg-white px-3 text-[11px]
-                                   font-semibold text-[#1B2559] shadow-sm focus:outline-none
-                                   focus-visible:ring-2 focus-visible:ring-[#4318FF]/30"
-                        >
-                            <option value="all">All Actions</option>
-                            <option value="exported-report">Exported Report</option>
-                            <option value="removed-staff">Removed Staff (Directory)</option>
-                        </select>
-
-                        <button
-                            type="button"
-                            id="openRecycleBinButton"
-                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#4318FF] px-3
-                                   text-[11px] font-bold text-white shadow-sm transition hover:bg-[#3510D6]
-                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
-                        >
-                            <i data-lucide="archive" class="h-4 w-4" aria-hidden="true"></i>
-                            Recycle Bin
-                        </button>
-
-                        <button
-                            type="button"
-                            id="printReportButton"
-                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3
-                                   text-[11px] font-bold text-white shadow-sm transition hover:bg-[#059669]
-                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
-                        >
-                            <i data-lucide="printer" class="h-4 w-4" aria-hidden="true"></i>
-                            Print
-                        </button>
-
                         <button
                             type="button"
                             id="exportReportButton"
-                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3
-                                   text-[11px] font-bold text-white shadow-sm transition hover:bg-[#059669]
+                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3.5
+                                   text-[12px] font-bold text-white shadow-sm transition hover:bg-[#059669]
                                    focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
                         >
                             <i data-lucide="download" class="h-4 w-4" aria-hidden="true"></i>
@@ -197,10 +179,34 @@
 
                         <button
                             type="button"
+                            id="printReportButton"
+                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200
+                                   bg-slate-100 px-3.5 text-[12px] font-semibold text-slate-700 shadow-sm transition-all
+                                   duration-150 hover:-translate-y-0.5 hover:bg-slate-200 hover:shadow-md
+                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/40"
+                        >
+                            <i data-lucide="printer" class="h-4 w-4" aria-hidden="true"></i>
+                            Print
+                        </button>
+
+                        <button
+                            type="button"
+                            id="openRecycleBinButton"
+                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-violet-200
+                                   bg-violet-50 px-3.5 text-[12px] font-semibold text-violet-800 shadow-sm transition
+                                   hover:bg-violet-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/30"
+                        >
+                            <i data-lucide="archive" class="h-4 w-4" aria-hidden="true"></i>
+                            Recycle Bin
+                        </button>
+
+                        <button
+                            type="button"
                             data-modal-open="clearReportModal"
-                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#EF4444] px-3
-                                   text-[11px] font-bold text-white shadow-sm transition hover:bg-[#DC2626]
-                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]/40"
+                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-red-200
+                                   bg-white px-3.5 text-[12px] font-semibold text-red-700 shadow-sm transition
+                                   hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30
+                                   xl:ml-2"
                         >
                             <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
                             Clear Report Section
@@ -271,11 +277,11 @@
         aria-labelledby="recycleBinTitle"
         aria-describedby="recycleBinDescription"
         aria-hidden="true"
-        class="no-print pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 opacity-0 transition-opacity duration-200"
+        class="no-print pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 opacity-0 transition-opacity duration-200"
     >
         <div
             data-modal-panel
-            class="max-h-[90vh] w-full max-w-4xl scale-95 overflow-y-auto rounded-2xl border-[4px] border-[#1A237E] bg-white p-5 shadow-xl transition-transform duration-200 sm:p-7"
+            class="max-h-[90vh] w-full max-w-4xl scale-95 overflow-y-auto rounded-2xl border-[4px] border-[#1A237E] bg-white p-5 shadow-2xl transition-transform duration-200 sm:p-7"
         >
             <div class="flex items-start justify-between gap-4">
                 <div class="min-w-0">
@@ -285,6 +291,7 @@
                     <p id="recycleBinDescription" class="mt-2 max-w-3xl text-[13px] leading-snug text-slate-500">
                         Cleared report records appear here. Restore within
                         <strong class="font-bold text-[#1B2559]">30 days</strong> of deletion.
+                        Entries can be recovered where supported, or removed permanently.
                     </p>
                 </div>
                 <button
@@ -297,6 +304,44 @@
                 >
                     <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
                 </button>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="recycleBinFilter" class="text-[12px] font-bold text-[#1B2559]">Filter:</label>
+                    <select
+                        id="recycleBinFilter"
+                        class="h-10 w-48 rounded-lg border border-[#1A237E] bg-white px-3 text-[11px]
+                               font-semibold text-[#1B2559] focus:outline-none
+                               focus-visible:ring-2 focus-visible:ring-[#4318FF]/30"
+                    >
+                        <option value="all">All actions</option>
+                        <option value="exported-report">Exported Report</option>
+                        <option value="removed-staff">Removed Staff (Directory)</option>
+                    </select>
+                </div>
+
+                <div class="ml-auto flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#4318FF] px-3
+                               text-[11px] font-bold text-white shadow-sm transition hover:bg-[#3510D6]
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
+                    >
+                        <i data-lucide="rotate-ccw" class="h-4 w-4" aria-hidden="true"></i>
+                        Restore
+                    </button>
+
+                    <button
+                        type="button"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#EF4444] px-3
+                               text-[11px] font-bold text-white shadow-sm transition hover:bg-[#DC2626]
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30"
+                    >
+                        <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
+                        Delete all
+                    </button>
+                </div>
             </div>
 
             <p class="mt-4 text-[11px] font-bold text-[#1B2559]">Total Items: 0</p>

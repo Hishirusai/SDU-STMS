@@ -39,7 +39,7 @@
                 Your activities performed in the system.
             </p>
 
-            <div class="no-print mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="no-print mt-4 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
                 <div class="flex flex-wrap items-center gap-2">
                     <label for="activityFilter" class="text-[12px] font-bold text-[#1B2559]">Filter:</label>
                     <select
@@ -56,32 +56,11 @@
                     </select>
                 </div>
 
-                <div class="ml-auto flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+                <div class="flex w-full flex-wrap items-center justify-end gap-2 xl:w-auto">
                     <button
                         type="button"
-                        id="openRecycleBinButton"
-                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#4318FF] px-3
-                               text-[11px] font-bold text-white shadow-sm transition hover:bg-[#3510D6]
-                               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
-                    >
-                        <i data-lucide="archive" class="h-4 w-4" aria-hidden="true"></i>
-                        Recycle Bin
-                    </button>
-
-                    <button
-                        type="button"
-                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#64748B] px-3
-                               text-[11px] font-bold text-white shadow-sm transition hover:bg-[#475569]
-                               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#64748B]/40"
-                    >
-                        <i data-lucide="printer" class="h-4 w-4" aria-hidden="true"></i>
-                        Print
-                    </button>
-
-                    <button
-                        type="button"
-                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3
-                               text-[11px] font-bold text-white shadow-sm transition hover:bg-[#059669]
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3.5
+                               text-[12px] font-bold text-white shadow-sm transition hover:bg-[#059669]
                                focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
                     >
                         <i data-lucide="download" class="h-4 w-4" aria-hidden="true"></i>
@@ -90,9 +69,33 @@
 
                     <button
                         type="button"
+                        id="printReportButton"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200
+                               bg-slate-100 px-3.5 text-[12px] font-semibold text-slate-700 shadow-sm transition-all
+                               duration-150 hover:-translate-y-0.5 hover:bg-slate-200 hover:shadow-md
+                               focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/40"
+                    >
+                        <i data-lucide="printer" class="h-4 w-4" aria-hidden="true"></i>
+                        Print
+                    </button>
+
+                    <button
+                        type="button"
+                        id="openRecycleBinButton"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-violet-200
+                               bg-violet-50 px-3.5 text-[12px] font-semibold text-violet-800 shadow-sm transition
+                               hover:bg-violet-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/30"
+                    >
+                        <i data-lucide="archive" class="h-4 w-4" aria-hidden="true"></i>
+                        Recycle Bin
+                    </button>
+
+                    <button
+                        type="button"
                         class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-red-200
-                               bg-white px-3 text-[11px] font-bold text-red-700 shadow-sm transition
-                               hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30"
+                               bg-white px-3.5 text-[12px] font-semibold text-red-700 shadow-sm transition
+                               hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30
+                               xl:ml-2"
                     >
                         <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
                         Clear Report Section
@@ -228,6 +231,10 @@
             const openButton = document.getElementById('openRecycleBinButton');
             const closeButtons = modal?.querySelectorAll('[data-recycle-bin-close]') ?? [];
             let lastOpener = null;
+
+            document.getElementById('printReportButton')?.addEventListener('click', () => {
+                window.print();
+            });
 
             const closeModal = () => {
                 if (!modal) return;

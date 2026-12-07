@@ -3,101 +3,7 @@
 @section('title', 'My Trainings | SDU-STMS')
 
 @push('styles')
-    <style>
-        .tab-button {
-            transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
-        }
-
-        .training-actions {
-            margin-right: 4rem;
-        }
-
-        .add-training-cta {
-            border: 2px dashed #5B5BD6;
-        }
-
-        .add-training-cta:hover {
-            border-color: #4318FF;
-        }
-
-        .add-training-cta-title {
-            color: #1A237E;
-        }
-
-        .add-training-cta-description {
-            color: #64748B;
-        }
-
-        .trainings-table-container {
-            margin-top: 1rem;
-        }
-
-        .add-training-modal-panel {
-            border: 4px solid #1A237E;
-        }
-
-        .required-marker {
-            color: #DC2626;
-        }
-
-        @media (max-width: 639px) {
-            .training-actions {
-                margin-right: 0;
-            }
-        }
-
-        .tab-button[aria-selected="true"] {
-            border-color: #1A237E;
-            background-color: #1A237E;
-            color: #FFFFFF;
-        }
-
-        .tab-button[aria-selected="false"] {
-            border-color: #CBD5E1;
-            background-color: #FFFFFF;
-            color: #1B2559;
-        }
-
-        .tab-button[aria-selected="false"]:hover {
-            background-color: #F8FAFC;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .tab-button,
-            [data-modal],
-            [data-modal-panel] {
-                transition: none !important;
-            }
-        }
-
-        @media print {
-            .no-print {
-                display: none !important;
-            }
-
-            #sidebar,
-            #sidebarOverlay {
-                display: none !important;
-            }
-
-            body {
-                background: #FFFFFF;
-            }
-
-            main {
-                padding: 0 !important;
-            }
-
-            .print-card {
-                border-width: 1px !important;
-                box-shadow: none !important;
-            }
-
-            .print-table {
-                min-width: 0 !important;
-            }
-        }
-    </style>
+    @vite('resources/css/staff/my-trainings.css')
 @endpush
 
 @section('content')
@@ -140,6 +46,19 @@
         ]];
         $trainingPreview = $trainings[0] ?? null;
         $trainingRoles = ['Participant', 'Facilitator', 'Organizer', 'Speaker', 'Host/Emcee', 'Documenter'];
+        $trainingCompetencies = [
+            'Community Facilitation',
+            'Digital Records Handling',
+            'Program Evaluation',
+            'Project Planning',
+            'Volunteer Coordination',
+        ];
+        $trainingKnowledgeAreas = [
+            'Community Development',
+            'Cultural Heritage Documentation',
+            'Environmental Policy Basics',
+            'Records Management',
+        ];
     @endphp
 
     <!-- Header -->
@@ -166,29 +85,6 @@
                 </div>
             </div>
 
-            <div class="training-actions ml-auto flex w-full shrink-0 items-center justify-end gap-2 sm:w-auto">
-                <button
-                    type="button"
-                    id="exportButton"
-                    class="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3.5 text-[11px]
-                           font-bold text-white shadow-sm transition hover:bg-[#059669] focus:outline-none
-                           focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
-                >
-                    <i data-lucide="download" class="h-4 w-4" aria-hidden="true"></i>
-                    Export
-                </button>
-
-                <button
-                    type="button"
-                    id="printButton"
-                    class="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#64748B] px-3.5 text-[11px]
-                           font-bold text-white shadow-sm transition hover:bg-[#475569] focus:outline-none
-                           focus-visible:ring-2 focus-visible:ring-[#64748B]/40"
-                >
-                    <i data-lucide="printer" class="h-4 w-4" aria-hidden="true"></i>
-                    Print
-                </button>
-            </div>
         </div>
     </header>
 
@@ -250,14 +146,42 @@
             role="tabpanel"
             aria-labelledby="tab-my-trainings"
             data-tab-panel="my-trainings"
-            class="print-card mt-4 rounded-xl border-[4px] border-[#1A237E] bg-white p-6 shadow-sm"
+            class="print-card mt-4 rounded-xl border-[4px] border-[#1A237E] bg-white p-4 shadow-sm sm:p-6"
         >
-            <h2 class="text-[18px] font-bold leading-tight text-[#1B2559]">
-                Your Trainings
-            </h2>
-            <p class="mt-1 text-xs leading-snug text-slate-500">
-                Joined trainings/events for {{ auth()->user()?->name ?? 'Staff Member' }} from staff data and your added records.
-            </p>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 class="text-[18px] font-bold leading-tight text-[#1B2559]">
+                        Your Trainings
+                    </h2>
+                    <p class="mt-1 text-xs leading-snug text-slate-500">
+                        Joined trainings/events for {{ auth()->user()?->name ?? 'Staff Member' }} from staff data and your added records.
+                    </p>
+                </div>
+
+                <div class="no-print flex shrink-0 flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        id="printButton"
+                        class="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#64748B] px-3.5 text-[11px]
+                               font-bold text-white shadow-sm transition hover:bg-[#475569] focus:outline-none
+                               focus-visible:ring-2 focus-visible:ring-[#64748B]/40"
+                    >
+                        <i data-lucide="printer" class="h-4 w-4" aria-hidden="true"></i>
+                        Print
+                    </button>
+
+                    <button
+                        type="button"
+                        id="exportButton"
+                        class="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3.5 text-[11px]
+                               font-bold text-white shadow-sm transition hover:bg-[#059669] focus:outline-none
+                               focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
+                    >
+                        <i data-lucide="file-spreadsheet" class="h-4 w-4" aria-hidden="true"></i>
+                        Export Excel
+                    </button>
+                </div>
+            </div>
 
             <!-- Add training call-to-action -->
             <button
@@ -265,7 +189,6 @@
                 data-modal-open="addTrainingModal"
                 class="add-training-cta no-print mt-3 flex w-full flex-col items-center justify-center gap-1 rounded-lg
                        border-[#5B5BD6] bg-gradient-to-b from-[#FAFBFF] to-[#EEF2FF] px-4 py-5 text-center
-                       transition hover:border-[#4318FF] hover:from-white hover:to-[#E8EDFF]
                        focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/30"
                 aria-label="Add new training"
             >
@@ -357,82 +280,90 @@
             </div>
 
             <!-- Trainings table -->
-            <div class="trainings-table-container overflow-x-auto rounded-lg border border-slate-200">
-                <table id="trainingsTable" class="print-table w-full min-w-[1000px] border-collapse text-left">
+            <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
+                <table
+                    id="trainingsTable"
+                    class="training-responsive-table print-table w-full min-w-[1280px] table-fixed border-collapse text-left"
+                >
+                    {{-- Column widths live here (one place). Percentages share the leftover space;
+                         the Action column uses rem so it scales with zoom / text size. --}}
+                    <colgroup>
+                        <col style="width: 20%">   {{-- Training / Event --}}
+                        <col style="width: 10%">   {{-- Date --}}
+                        <col style="width: 8%">    {{-- Role --}}
+                        <col style="width: 8%">    {{-- Type --}}
+                        <col style="width: 15%">   {{-- Category --}}
+                        <col style="width: 12%">   {{-- Venue --}}
+                        <col style="width: 15%">   {{-- Certificate Files --}}
+                        <col class="no-print" style="width: 17rem"> {{-- Action --}}
+                    </colgroup>
+
                     <thead class="bg-[#F4F7FE]">
                         <tr>
-                            <th scope="col" class="h-8 w-[19%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Training / Event</th>
-                            <th scope="col" class="h-8 w-[11%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Date</th>
-                            <th scope="col" class="h-8 w-[7%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Role</th>
-                            <th scope="col" class="h-8 w-[5%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Type</th>
-                            <th scope="col" class="h-8 w-[14%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Category</th>
-                            <th scope="col" class="h-8 w-[14%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Venue</th>
-                            <th scope="col" class="h-8 w-[18%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Certificate Files</th>
-                            <th scope="col" class="no-print h-8 w-[12%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Action</th>
+                            <th scope="col" class="h-10 border-b border-slate-200 px-3 text-[11px] font-bold uppercase tracking-wider text-[#1B2559]">Training / Event</th>
+                            <th scope="col" class="h-10 border-b border-slate-200 px-3 text-[11px] font-bold uppercase tracking-wider text-[#1B2559]">Date</th>
+                            <th scope="col" class="h-10 border-b border-slate-200 px-3 text-[11px] font-bold uppercase tracking-wider text-[#1B2559]">Role</th>
+                            <th scope="col" class="h-10 border-b border-slate-200 px-3 text-[11px] font-bold uppercase tracking-wider text-[#1B2559]">Type</th>
+                            <th scope="col" class="h-10 border-b border-slate-200 px-3 text-[11px] font-bold uppercase tracking-wider text-[#1B2559]">Category</th>
+                            <th scope="col" class="h-10 border-b border-slate-200 px-3 text-[11px] font-bold uppercase tracking-wider text-[#1B2559]">Venue</th>
+                            <th scope="col" class="h-10 border-b border-slate-200 px-3 text-[11px] font-bold uppercase tracking-wider text-[#1B2559]">Certificate Files</th>
+                            <th scope="col" class="no-print h-10 border-b border-slate-200 px-3 text-center text-[11px] font-bold uppercase tracking-wider text-[#1B2559]">Action</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         @forelse ($trainings as $training)
-                            <tr data-training-preview-row class="border-t border-slate-100 transition-colors hover:bg-[#FAFBFF]">
-                                <td class="px-3 py-3.5 text-[12px] font-semibold leading-[16px] text-[#1B2559]">
-                                    {{ $training['title'] }}
-                                </td>
-                                <td class="px-3 py-3.5 text-[11px] leading-[16px] text-slate-500">
-                                    {{ $training['date'] }}
-                                </td>
-                                <td class="px-3 py-3.5 text-[11px] leading-[16px] text-slate-500">
-                                    {{ $training['role'] }}
-                                </td>
-                                <td class="px-3 py-3.5 text-[11px] leading-[16px] text-slate-500">
-                                    {{ $training['type'] }}
-                                </td>
-                                <td class="px-3 py-3.5 text-[11px] leading-[16px] text-slate-500">
-                                    {{ $training['category'] }}
-                                </td>
-                                <td class="px-3 py-3.5 text-[11px] leading-[16px] text-slate-500">
-                                    {{ $training['venue'] }}
-                                </td>
-                                <td class="px-3 py-3.5 text-[11px] leading-[16px] text-slate-500">
-                                    {{ $training['files_summary'] }}
-                                </td>
-                                <td class="no-print px-3 py-3.5">
-                                    <div class="flex items-center gap-2">
+                            <tr data-training-preview-row class="border-t border-slate-100 transition-colors odd:bg-white even:bg-slate-50/40 hover:bg-[#F4F7FF]">
+                                <td class="break-words px-3 py-3 align-middle text-[13px] font-semibold leading-[18px] text-[#1B2559]">{{ $training['title'] }}</td>
+                                <td class="break-words px-3 py-3 align-middle text-[12px] leading-[18px] text-slate-600">{{ $training['date'] }}</td>
+                                <td class="break-words px-3 py-3 align-middle text-[12px] leading-[18px] text-slate-600">{{ $training['role'] }}</td>
+                                <td class="break-words px-3 py-3 align-middle text-[12px] leading-[18px] text-slate-600">{{ $training['type'] }}</td>
+                                <td class="break-words px-3 py-3 align-middle text-[12px] leading-[18px] text-slate-600">{{ $training['category'] }}</td>
+                                <td class="break-words px-3 py-3 align-middle text-[12px] leading-[18px] text-slate-600">{{ $training['venue'] }}</td>
+                                <td class="break-words px-3 py-3 align-middle text-[12px] leading-[18px] text-slate-600">{{ $training['files_summary'] }}</td>
+
+                                <td class="no-print px-3 py-3 align-middle">
+                                    {{-- Same button size at every screen width (no xl: switches), so zooming
+                                         never changes their size or makes them wrap. pr-3 nudges them left. --}}
+                                    <div class="flex flex-nowrap items-center justify-end gap-1.5 pr-3">
                                         <button
                                             type="button"
                                             data-modal-open="trainingDetailsModal"
                                             aria-label="View training details"
                                             title="View training details"
-                                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#4318FF]
-                                                   text-white shadow-sm transition hover:bg-[#3510D6]
+                                            class="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#4318FF] px-2.5 py-2
+                                                   text-[11px] font-bold leading-none text-white shadow-sm transition hover:bg-[#3510D6]
                                                    focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
                                         >
-                                            <i data-lucide="eye" class="h-4 w-4" aria-hidden="true"></i>
+                                            <i data-lucide="eye" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                                            <span>View more</span>
                                         </button>
+
                                         <button
                                             type="button"
-                                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#3B82F6] px-3
-                                                   text-[11px] font-bold text-white shadow-sm transition hover:bg-[#2563EB]
+                                            class="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#3B82F6] px-2.5 py-2
+                                                   text-[11px] font-bold leading-none text-white shadow-sm transition hover:bg-[#2563EB]
                                                    focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/40"
                                         >
-                                            <i data-lucide="pencil" class="h-4 w-4" aria-hidden="true"></i>
-                                            Edit
+                                            <i data-lucide="pencil" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                                            <span>Edit</span>
                                         </button>
+
                                         <button
                                             type="button"
                                             data-modal-open="deleteTrainingModal"
-                                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#EF4444] px-3
-                                                   text-[11px] font-bold text-white shadow-sm transition hover:bg-[#DC2626]
+                                            class="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#EF4444] px-2.5 py-2
+                                                   text-[11px] font-bold leading-none text-white shadow-sm transition hover:bg-[#DC2626]
                                                    focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]/40"
                                         >
-                                            <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
-                                            Delete
+                                            <i data-lucide="trash-2" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                                            <span>Delete</span>
                                         </button>
                                     </div>
                                 </td>
                             </tr>
                         @empty
-                            <tr data-empty-row>
+                            <tr data-empty-row class="training-empty-row">
                                 <td colspan="8" class="px-4 py-10 text-center text-[13px] text-slate-500">
                                     No trainings found.
                                 </td>
@@ -667,11 +598,29 @@
                     </select>
                 </div>
 
-                <!-- Required skills (checkboxes to be filled in later) -->
-                <div class="flex flex-col">
-                    <span class="mb-1.5 text-sm font-bold text-[#1B2559]">Required Skills (optional)</span>
-                    <div id="requiredSkillsCheckboxes" class="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2.5"></div>
-                </div>
+                <fieldset class="flex flex-col">
+                    <legend class="mb-1.5 text-sm font-bold text-[#1B2559]">Competencies (optional)</legend>
+                    <div class="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2">
+                        @foreach ($trainingCompetencies as $competency)
+                            <label class="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-[11px] font-semibold text-[#1B2559] hover:bg-slate-50">
+                                <input type="checkbox" name="competencies[]" value="{{ $competency }}" class="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#4318FF]">
+                                {{ $competency }}
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+
+                <fieldset class="flex flex-col">
+                    <legend class="mb-1.5 text-sm font-bold text-[#1B2559]">Knowledge (optional)</legend>
+                    <div class="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2">
+                        @foreach ($trainingKnowledgeAreas as $knowledgeArea)
+                            <label class="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-[11px] font-semibold text-[#1B2559] hover:bg-slate-50">
+                                <input type="checkbox" name="knowledge[]" value="{{ $knowledgeArea }}" class="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#4318FF]">
+                                {{ $knowledgeArea }}
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
 
                 <!-- Roles -->
                 <fieldset class="flex flex-col">
