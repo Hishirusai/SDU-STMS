@@ -19,7 +19,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         Profile
                     </h1>
-                    <p class="mt-1 text-[13px] font-semibold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         Manage your staff account, security, and notification preferences.
                     </p>
                 </div>

@@ -2,26 +2,6 @@
 
 @section('title', 'Profile | SDU-STMS')
 
-@push('styles')
-    <style>
-        .profile-card {
-            transition: box-shadow 180ms ease, border-color 180ms ease;
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-            .profile-card:hover {
-                box-shadow: 0 18px 40px -28px rgba(26, 35, 126, 0.55);
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .profile-card {
-                transition: none;
-            }
-        }
-    </style>
-@endpush
-
 @section('content')
     @php
         $displayName = auth()->user()?->name ?? 'SDU Director';
@@ -52,7 +32,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         Profile
                     </h1>
-                    <p class="mt-1 text-[14px] font-bold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         Manage your director account, security, and notification preferences.
                     </p>
                 </div>
@@ -80,7 +60,7 @@
         <!-- Activity summary -->
         <section
             aria-labelledby="activity-summary-heading"
-            class="profile-card rounded-xl border-[4px] border-[#1A237E] bg-white p-4 shadow-sm sm:p-6"
+            class="rounded-xl border border-[#3b5891] bg-white p-4 shadow-sm sm:p-6"
         >
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0">
@@ -121,7 +101,7 @@
             <!-- Profile / contact details -->
             <section
                 aria-labelledby="contact-details-heading"
-                class="profile-card rounded-xl border-[4px] border-[#1A237E] bg-white p-4 shadow-sm sm:p-6"
+                class="rounded-xl border border-[#3b5891] bg-white p-4 shadow-sm sm:p-6"
             >
                 <div class="flex items-center gap-3">
                     <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1A237E] text-[15px] font-bold text-white shadow-sm">
@@ -242,7 +222,7 @@
             <!-- Change password -->
             <section
                 aria-labelledby="change-password-heading"
-                class="profile-card rounded-xl border-[4px] border-[#1A237E] bg-white p-4 shadow-sm sm:p-6"
+                class="rounded-xl border border-[#3b5891] bg-white p-4 shadow-sm sm:p-6"
             >
                 <div class="flex items-start gap-3">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4318FF]">

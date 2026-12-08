@@ -98,7 +98,7 @@
                             >
                                 Welcome, {{ auth()->user()?->name ?? 'Staff Member' }}!
                             </h1>
-                            <p class="mt-1 text-[14px] font-bold leading-snug text-[#1B2559]">
+                            <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                                 Your training dashboard — track your roles, upcoming events, and engagement.
                             </p>
                         </div>

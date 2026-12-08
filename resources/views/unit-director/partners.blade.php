@@ -78,7 +78,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         Partner Organizations
                     </h1>
-                    <p class="mt-1 text-[14px] font-bold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         Track partner institutions, MOU files, and contribution summaries.
                     </p>
                 </div>

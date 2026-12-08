@@ -50,7 +50,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         Unit Director Reports
                     </h1>
-                    <p class="mt-1 text-[14px] font-bold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         History of actions you performed across SDU (exports, directory changes). Separate from office-level report logs.
                     </p>
                 </div>

@@ -107,7 +107,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         Directories
                     </h1>
-                    <p class="mt-1 text-[14px] font-bold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         Browse offices, staff, and detailed training records.
                     </p>
                 </div>
@@ -212,9 +212,9 @@
                                 <tr>
                                     <th scope="col" class="h-9 w-[24%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Name</th>
                                     <th scope="col" class="h-9 w-[14%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Total Trainings</th>
-                                    <th scope="col" class="h-9 w-[8%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Faci</th>
-                                    <th scope="col" class="h-9 w-[8%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Parti</th>
-                                    <th scope="col" class="h-9 w-[10%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Organize</th>
+                                    <th scope="col" class="h-9 w-[8%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Facilitated</th>
+                                    <th scope="col" class="h-9 w-[8%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Participated</th>
+                                    <th scope="col" class="h-9 w-[10%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Organized</th>
                                     <th scope="col" class="h-9 w-[9%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Speaker</th>
                                     <th scope="col" class="h-9 w-[27%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Action</th>
                                 </tr>
@@ -285,9 +285,9 @@
                                     <tr>
                                         <th scope="col" class="h-9 w-[24%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Name</th>
                                         <th scope="col" class="h-9 w-[14%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Total Trainings</th>
-                                        <th scope="col" class="h-9 w-[8%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Faci</th>
-                                        <th scope="col" class="h-9 w-[8%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Parti</th>
-                                        <th scope="col" class="h-9 w-[10%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Organize</th>
+                                        <th scope="col" class="h-9 w-[8%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Facilitated</th>
+                                        <th scope="col" class="h-9 w-[8%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Participated</th>
+                                        <th scope="col" class="h-9 w-[10%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Organized</th>
                                         <th scope="col" class="h-9 w-[9%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Speaker</th>
                                         <th scope="col" class="h-9 w-[27%] px-4 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Action</th>
                                     </tr>

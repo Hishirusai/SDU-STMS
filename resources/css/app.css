@@ -8,3 +8,104 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* ==========================================================================
+   SDU sizing system
+   --------------------------------------------------------------------------
+   The pages use a compact pixel-based type scale (text-[10px], text-[11px],
+   ...). This block centralises those sizes so the whole application can be
+   tuned from one place instead of editing every page.
+
+   - Below 768px the scale holds at the original sizes so small-screen layouts
+     keep their existing wrapping and density (the tiniest 7px/8px labels get a
+     small readability floor of 8px/9px).
+   - From 768px to 1920px the scale grows smoothly. Small text (7px-17px)
+     grows by up to 2.5px and larger text by up to 2px, which keeps labels and
+     table text readable on laptops and large monitors without turning the UI
+     into a zoomed-in version of itself.
+   - Only font sizes / line heights are affected. Spacing, control heights and
+     column widths stay untouched, so layouts keep their proportions.
+
+   To make the whole site slightly larger or smaller, adjust the two growth
+   factors below. Every text size follows them automatically.
+   ========================================================================== */
+
+:root {
+    --sdu-type-growth: calc((100vw - 768px) * 0.0022);
+    --sdu-type-growth-lg: calc((100vw - 768px) * 0.0017);
+
+    --sdu-text-7: clamp(8px, calc(8px + var(--sdu-type-growth)), 10.5px);
+    --sdu-text-8: clamp(9px, calc(9px + var(--sdu-type-growth)), 11.5px);
+    --sdu-text-9: clamp(9px, calc(9px + var(--sdu-type-growth)), 11.5px);
+    --sdu-text-10: clamp(10px, calc(10px + var(--sdu-type-growth)), 12.5px);
+    --sdu-text-11: clamp(11px, calc(11px + var(--sdu-type-growth)), 13.5px);
+    --sdu-text-12: clamp(12px, calc(12px + var(--sdu-type-growth)), 14.5px);
+    --sdu-text-13: clamp(13px, calc(13px + var(--sdu-type-growth)), 15.5px);
+    --sdu-text-14: clamp(14px, calc(14px + var(--sdu-type-growth)), 16.5px);
+    --sdu-text-15: clamp(15px, calc(15px + var(--sdu-type-growth)), 17.5px);
+    --sdu-text-16: clamp(16px, calc(16px + var(--sdu-type-growth)), 18.5px);
+    --sdu-text-17: clamp(17px, calc(17px + var(--sdu-type-growth)), 19.5px);
+    --sdu-text-18: clamp(18px, calc(18px + var(--sdu-type-growth-lg)), 20px);
+    --sdu-text-20: clamp(20px, calc(20px + var(--sdu-type-growth-lg)), 22px);
+    --sdu-text-21: clamp(21px, calc(21px + var(--sdu-type-growth-lg)), 23px);
+    --sdu-text-22: clamp(22px, calc(22px + var(--sdu-type-growth-lg)), 24px);
+    --sdu-text-24: clamp(24px, calc(24px + var(--sdu-type-growth-lg)), 26px);
+    --sdu-text-25: clamp(25px, calc(25px + var(--sdu-type-growth-lg)), 27px);
+    --sdu-text-26: clamp(26px, calc(26px + var(--sdu-type-growth-lg)), 28px);
+    --sdu-text-28: clamp(28px, calc(28px + var(--sdu-type-growth-lg)), 30px);
+    --sdu-text-30: clamp(30px, calc(30px + var(--sdu-type-growth-lg)), 32px);
+    --sdu-text-32: clamp(32px, calc(32px + var(--sdu-type-growth-lg)), 34px);
+
+    --sdu-leading-15: clamp(0.9375rem, calc(0.9375rem + var(--sdu-type-growth-lg)), 1.05rem);
+    --sdu-leading-16: clamp(1.1rem, calc(1.1rem + var(--sdu-type-growth-lg)), 1.3rem);
+    --sdu-leading-18: clamp(1.2375rem, calc(1.2375rem + var(--sdu-type-growth-lg)), 1.45rem);
+
+    --sdu-control-30: 1.875rem;
+}
+
+/* Map the pixel utilities used throughout the views to the tokens above.
+   These rules are intentionally unlayered so they take precedence over the
+   generated Tailwind utility of the same name. */
+[class~="text-[7px]"] { font-size: var(--sdu-text-7); }
+[class~="text-[8px]"] { font-size: var(--sdu-text-8); }
+[class~="text-[9px]"] { font-size: var(--sdu-text-9); }
+[class~="text-[10px]"] { font-size: var(--sdu-text-10); }
+[class~="text-[11px]"] { font-size: var(--sdu-text-11); }
+[class~="text-[12px]"] { font-size: var(--sdu-text-12); }
+[class~="text-[13px]"] { font-size: var(--sdu-text-13); }
+[class~="text-[14px]"] { font-size: var(--sdu-text-14); }
+[class~="text-[15px]"] { font-size: var(--sdu-text-15); }
+[class~="text-[16px]"] { font-size: var(--sdu-text-16); }
+[class~="text-[17px]"] { font-size: var(--sdu-text-17); }
+[class~="text-[18px]"] { font-size: var(--sdu-text-18); }
+[class~="text-[20px]"] { font-size: var(--sdu-text-20); }
+[class~="text-[21px]"] { font-size: var(--sdu-text-21); }
+[class~="text-[22px]"] { font-size: var(--sdu-text-22); }
+[class~="text-[24px]"] { font-size: var(--sdu-text-24); }
+[class~="text-[25px]"] { font-size: var(--sdu-text-25); }
+[class~="text-[26px]"] { font-size: var(--sdu-text-26); }
+[class~="text-[28px]"] { font-size: var(--sdu-text-28); }
+[class~="text-[30px]"] { font-size: var(--sdu-text-30); }
+[class~="text-[32px]"] { font-size: var(--sdu-text-32); }
+
+/* Named Tailwind sizes are used alongside the pixel utilities (form labels,
+   inputs, subtitles, modal copy). Route them through the same scale so a
+   `text-xs` subtitle and a `text-[12px]` label stay visually matched. Only
+   font-size is set, so explicit `leading-*` utilities keep working. */
+[class~="text-xs"] { font-size: var(--sdu-text-12); }
+[class~="text-sm"] { font-size: var(--sdu-text-14); }
+[class~="text-base"] { font-size: var(--sdu-text-16); }
+[class~="text-lg"] { font-size: var(--sdu-text-18); }
+[class~="text-xl"] { font-size: var(--sdu-text-20); }
+
+/* One responsive variant is used on the Director dashboard. */
+@media (min-width: 1280px) {
+    [class~="xl:text-[30px]"] { font-size: var(--sdu-text-30); }
+}
+
+/* Keep the existing rem-based line-height and control-height overrides in one
+   shared location instead of repeating them in every layout. */
+[class~="leading-[15px]"] { line-height: var(--sdu-leading-15); }
+[class~="leading-[16px]"] { line-height: var(--sdu-leading-16); }
+[class~="leading-[18px]"] { line-height: var(--sdu-leading-18); }
+[class~="h-[30px]"] { height: var(--sdu-control-30); }

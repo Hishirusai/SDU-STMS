@@ -152,7 +152,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         My Trainings
                     </h1>
-                    <p class="mt-1 text-[14px] font-bold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         Your joined trainings, Director assignments, and certificate files ({{ $displayName }}).
                     </p>
                 </div>

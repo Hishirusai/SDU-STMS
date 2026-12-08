@@ -43,7 +43,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         Training Evaluations
                     </h1>
-                    <p class="mt-1 text-[14px] font-bold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         Record evaluation feedback for conducted training events in your office. Attended trainings are not evaluated.
                     </p>
                 </div>

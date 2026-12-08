@@ -75,6 +75,15 @@
     @endphp
 
     <style>
+        /*
+         * Why this collapses smoothly:
+         *  - Collapsed width is 5rem. With the nav's px-3 and each link's px-4, the icon
+         *    centers sit exactly on the middle of the collapsed sidebar, so icons never move.
+         *    The logo uses the same 0.75rem inset, so it lines up with them.
+         *  - Text has a fixed size and position and only fades; it never reflows.
+         *  - The header text block is exactly as tall as the logo and stays in the layout,
+         *    so the header is the same height in both states and nothing jumps.
+         */
         .sidebar {
             width: 20rem;
             max-width: 100%;
@@ -83,21 +92,34 @@
         .sidebar-label {
             display: block;
             min-width: 0;
-            max-width: 14rem;
             margin-left: 1rem;
-            overflow: hidden;
             white-space: nowrap;
             opacity: 1;
-            transition: max-width 300ms ease, margin-left 300ms ease, opacity 180ms ease;
+            visibility: visible;
+            transition: opacity 200ms ease 100ms;
         }
 
+        /* Header text beside the logo: fixed width, so it never re-wraps while resizing. */
+        .sidebar-brand {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 3.5rem; /* same as the logo (h-14), so the text lines up with it */
+            width: 12rem;
+            flex-shrink: 0;
+            margin-left: 1rem;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 200ms ease 100ms;
+        }
+
+        /* System name stays on one line. */
         .sidebar-tagline {
             white-space: nowrap;
         }
 
         .sidebar-header {
-            padding-top: 2rem;
-            padding-bottom: 1.3rem;
+            padding: 2rem 0.75rem 1.3rem;
             border-bottom: 1px solid rgba(112, 128, 144, 0.28);
         }
 
@@ -109,9 +131,13 @@
             scrollbar-width: thin;
         }
 
+        /* Catalogs group */
         .sidebar-group-chevron {
             margin-left: auto;
-            transition: transform 200ms ease;
+            flex-shrink: 0;
+            opacity: 1;
+            visibility: visible;
+            transition: transform 200ms ease, opacity 200ms ease 100ms;
         }
 
         .sidebar-group-toggle[aria-expanded="true"] .sidebar-group-chevron {
@@ -122,42 +148,63 @@
             margin-left: 0.75rem;
         }
 
-        .sidebar.is-collapsed .sidebar-group-chevron,
-        .sidebar.is-collapsed [data-nav-group-panel] {
-            display: none;
-        }
-
         @media (max-width: 767.98px) {
             .sidebar {
                 transition: transform 300ms ease;
-            }
-
-            .sidebar-tagline {
-                white-space: normal;
             }
         }
 
         @media (min-width: 768px) {
             .sidebar {
-                transition: width 300ms ease;
+                transition: width 300ms cubic-bezier(0.4, 0, 0.2, 1);
+                will-change: width;
+            }
+
+            .sidebar-brand {
+                width: 14rem;
             }
 
             .sidebar.is-collapsed {
-                width: 5.5rem;
+                width: 5rem;
             }
 
-            .sidebar.is-collapsed .sidebar-label {
-                max-width: 0;
-                margin-left: 0;
+            .sidebar.is-collapsed .sidebar-label,
+            .sidebar.is-collapsed .sidebar-brand,
+            .sidebar.is-collapsed .sidebar-group-chevron {
                 opacity: 0;
+                visibility: hidden;
                 pointer-events: none;
+                transition: opacity 120ms ease, visibility 0s linear 120ms;
+            }
+
+            /* The sub-menu can't fit in the narrow rail. */
+            .sidebar.is-collapsed [data-nav-group-panel] {
+                display: none;
+            }
+        }
+
+        /* Extra room only where the viewport can spare it. */
+        @media (min-width: 1280px) {
+            .sidebar {
+                width: 22rem;
+            }
+
+            .sidebar-brand {
+                width: 16rem;
+            }
+
+            .sidebar.is-collapsed {
+                width: 5rem;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
             .sidebar,
-            .sidebar-label {
-                transition: none;
+            .sidebar-header,
+            .sidebar-label,
+            .sidebar-brand,
+            .sidebar-group-chevron {
+                transition: none !important;
             }
         }
     </style>
@@ -170,7 +217,7 @@
         aria-label="Main navigation"
     >
         <div class="sidebar-inner flex min-h-0 flex-1 flex-col overflow-hidden">
-            <div class="sidebar-header relative flex shrink-0 items-center px-4">
+            <div class="sidebar-header relative flex shrink-0 items-center">
                 <button
                     type="button"
                     id="sidebarLogoToggle"
@@ -187,10 +234,10 @@
                     @endif
                 </button>
 
-                <div class="sidebar-label ml-4 min-w-0 flex-1">
-                    <p class="text-[25px] font-bold uppercase leading-none tracking-wide text-white">Unit Director</p>
-                    <p class="sidebar-office mt-0.5 text-[15px] leading-none text-white">SDU</p>
-                    <p class="sidebar-tagline mt-1.5 text-[11px] leading-snug text-white/80">Staff Training and Management System</p>
+                <div class="sidebar-brand">
+                    <p class="sidebar-title whitespace-nowrap text-[20px] font-bold uppercase leading-none tracking-wide text-white md:text-[25px]">Unit Director</p>
+                    <p class="sidebar-office text-[15px] leading-none text-white">SDU</p>
+                    <p class="sidebar-tagline text-[10px] leading-none text-white/80 md:text-[11px]">Staff Training and Management System</p>
                 </div>
 
                 <button
@@ -209,7 +256,6 @@
                         <div class="sidebar-group" data-nav-group>
                             <button
                                 type="button"
-
                                 data-nav-group-toggle
                                 class="sidebar-link sidebar-group-toggle flex w-full items-center overflow-hidden rounded-lg px-4 py-2.5 text-[15px] font-bold text-white/90 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                                 aria-expanded="{{ $item['active'] ? 'true' : 'false' }}"
@@ -365,7 +411,7 @@
                         toggleCollapse();
                     } else {
                         setDrawerOpen(false);
-                        toggleButton.focus();
+                        toggleButton?.focus();
                     }
                 });
 

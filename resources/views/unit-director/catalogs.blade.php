@@ -94,7 +94,7 @@
             gap: 6px;
             padding: 3px 10px;
             border-radius: 9999px;
-            font-size: 10px;
+            font-size: var(--sdu-text-10);
             font-weight: 700;
             line-height: 1.2;
             white-space: nowrap;
@@ -126,7 +126,7 @@
             padding: 0 10px;
             border: 1px solid transparent;
             border-radius: 6px;
-            font-size: 11px;
+            font-size: var(--sdu-text-11);
             font-weight: 700;
             line-height: 1;
             white-space: nowrap;
@@ -169,7 +169,7 @@
         .catalog-btn--add {
             height: 40px;
             padding: 0 18px;
-            font-size: 12px;
+            font-size: var(--sdu-text-12);
         }
 
         .catalog-btn:focus-visible {

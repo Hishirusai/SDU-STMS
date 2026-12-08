@@ -227,7 +227,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         Welcome, SDU Director!
                     </h1>
-                    <p class="mt-1 text-[14px] font-bold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         Monitor real-time staff involvement and pending approvals.
                     </p>
                 </div>
@@ -503,7 +503,7 @@
             </div>
 
             <!-- Staff group cards: Total, SDU, then each office -->
-            <div class="mt-4 grid auto-rows-fr grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(210px,1fr)_minmax(210px,1fr)_repeat(3,minmax(0,2fr))]">
+            <div class="mt-4 grid auto-rows-fr grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(120px,1fr)_minmax(120px,1fr)_repeat(3,minmax(0,2fr))]">
                 @foreach ($staffGroups as $group)
                     <article
                         role="button"
@@ -803,7 +803,7 @@
     {{-- ========== Pending Account Registrations modal ========== --}}
     <div id="requestsModal" data-modal role="dialog" aria-modal="true" aria-labelledby="requestsModalTitle"
          class="no-print fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto overscroll-contain bg-slate-950/50 p-4">
-        <div class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-5 shadow-xl sm:p-6">
+        <div class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-5 shadow-xl sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex min-w-0 items-center gap-2.5">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700">
@@ -830,22 +830,22 @@
                         <thead>
                             <tr>
                                 @foreach (['Name', 'Email', 'Requested Office', 'Action'] as $th)
-                                    <th scope="col" class="sticky top-0 z-10 bg-slate-50 px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">{{ $th }}</th>
+                                    <th scope="col" class="sticky top-0 z-10 whitespace-nowrap bg-slate-50 px-3 py-3 text-left align-middle text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">{{ $th }}</th>
                                 @endforeach
                             </tr>
                         </thead>
                         <tbody id="requestsTableBody">
                             @foreach ($pendingAccounts as $account)
                                 <tr data-request-row data-name="{{ $account['name'] }}" class="border-t border-slate-200">
-                                    <td class="px-3 py-3 text-[13px] font-bold text-[#1B2559]">{{ $account['name'] }}</td>
-                                    <td class="px-3 py-3 text-[13px] text-[#1B2559]">{{ $account['email'] }}</td>
-                                    <td class="px-3 py-3">
-                                        <span class="rounded-full px-2.5 py-1 text-[10px] font-bold"
+                                    <td class="whitespace-nowrap px-3 py-3 align-middle text-[13px] font-bold text-[#1B2559]">{{ $account['name'] }}</td>
+                                    <td class="whitespace-nowrap px-3 py-3 align-middle text-[13px] text-[#1B2559]">{{ $account['email'] }}</td>
+                                    <td class="whitespace-nowrap px-3 py-3 align-middle">
+                                        <span class="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold"
                                               style="background-color: {{ $officeColors[$account['office']] ?? '#64748B' }}; color: {{ $officeTextColors[$account['office']] ?? '#FFFFFF' }}">
                                             {{ $account['office'] }}
                                         </span>
                                     </td>
-                                    <td class="whitespace-nowrap px-3 py-3">
+                                    <td class="whitespace-nowrap px-3 py-3 align-middle">
                                         <button type="button" data-request-approve
                                                 class="inline-flex h-8 items-center gap-1 rounded-lg bg-[#10B981] px-3 text-[11px] font-bold text-white transition hover:bg-[#059669]">
                                             <i data-lucide="user-check" class="h-3.5 w-3.5" aria-hidden="true"></i>Approve

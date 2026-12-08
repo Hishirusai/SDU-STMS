@@ -91,7 +91,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         Staff Competencies
                     </h1>
-                    <p class="mt-1 text-[14px] font-bold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         Competencies for {{ $officeCode }} staff only — click a name to view details, or filter and assign skills.
                     </p>
                 </div>

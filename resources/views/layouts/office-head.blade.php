@@ -25,22 +25,7 @@
             font-family: var(--font-sans);
         }
 
-        body [class~="text-[9px]"] { font-size: 0.5625rem; }
-        body [class~="text-[10px]"] { font-size: 0.625rem; }
-        body [class~="text-[11px]"] { font-size: 0.6875rem; }
-        body [class~="text-[12px]"] { font-size: 0.75rem; }
-        body [class~="text-[13px]"] { font-size: 0.8125rem; }
-        body [class~="text-[14px]"] { font-size: 0.875rem; }
-        body [class~="text-[15px]"] { font-size: 0.9375rem; }
-        body [class~="text-[16px]"] { font-size: 1rem; }
-        body [class~="text-[18px]"] { font-size: 1.125rem; }
-        body [class~="text-[21px]"] { font-size: 1.3125rem; }
-        body [class~="text-[26px]"] { font-size: 1.625rem; }
-        body [class~="text-[30px]"] { font-size: 1.875rem; }
-
-        body [class~="leading-[16px]"] { line-height: 1.1rem; }
-        body [class~="leading-[18px]"] { line-height: 1.2375rem; }
-        body [class~="h-[30px]"] { height: 1.875rem; }
+        /* The shared type scale lives in resources/css/app.css. */
 
         /* Shared modal feedback (matches the staff event modals). */
         .modal-panel {

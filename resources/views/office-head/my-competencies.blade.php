@@ -81,7 +81,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         My Competencies &amp; Knowledge
                     </h1>
-                    <p class="mt-1 text-[14px] font-bold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         Your mapped competencies and knowledge areas, with the trainings that used each (view only).
                     </p>
                 </div>

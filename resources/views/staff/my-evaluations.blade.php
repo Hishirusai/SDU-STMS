@@ -19,7 +19,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         My Evaluations
                     </h1>
-                    <p class="mt-1 text-[13px] font-semibold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         Feedback recorded for your conducted trainings. This page is read-only.
                     </p>
                 </div>

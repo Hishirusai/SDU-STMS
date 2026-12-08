@@ -133,7 +133,7 @@
                     >
                         Welcome, {{ auth()->user()?->name ?? 'Office Head' }}!
                     </h1>
-                    <p class="mt-1 text-[14px] font-bold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         {{ $officeCode }} Office overview — focused oversight and insights for your unit.
                     </p>
                 </div>

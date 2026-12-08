@@ -79,7 +79,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         My Trainings
                     </h1>
-                    <p class="mt-1 text-[13px] font-semibold leading-snug text-[#1B2559]">
+                    <p class="mt-1 text-[14px] font-semibold leading-snug text-[#1B2559]">
                         Track and manage trainings you've attended, facilitated, organized, or presented.
                     </p>
                 </div>

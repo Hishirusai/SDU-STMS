@@ -51,7 +51,7 @@
 
     .competency-responsive-table tbody tr:not(.competency-empty-row) td::before {
         color: #64748B;
-        font-size: 0.625rem;
+        font-size: var(--sdu-text-10);
         font-weight: 700;
         line-height: 1rem;
         text-transform: uppercase;
