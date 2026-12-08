@@ -21,7 +21,6 @@
             ['label' => 'Directories', 'icon' => 'book-user', 'route' => 'unit-director.directories'],
             ['label' => 'Find Staff by Competency', 'icon' => 'search-check', 'route' => 'unit-director.find-staff-competency'],
             ['label' => 'Partners', 'icon' => 'handshake', 'route' => 'unit-director.partners'],
-            ['label' => 'Reports', 'icon' => 'file-bar-chart', 'route' => 'unit-director.reports'],
             ['label' => 'Pending Approvals', 'icon' => 'user-check', 'route' => 'unit-director.pending-approvals'],
             ['label' => 'Training Assignments', 'icon' => 'calendar-check', 'route' => 'unit-director.training-assignments'],
             [
@@ -36,6 +35,7 @@
             ],
             ['label' => 'My Trainings', 'icon' => 'clipboard-list', 'route' => 'unit-director.trainings'],
             ['label' => 'Training Evaluations', 'icon' => 'file-text', 'route' => 'unit-director.evaluations'],
+            ['label' => 'Reports', 'icon' => 'file-bar-chart', 'route' => 'unit-director.reports'],
             ['label' => 'Profile', 'icon' => 'user', 'route' => 'unit-director.profile'],
         ];
 
@@ -209,9 +209,11 @@
                         <div class="sidebar-group" data-nav-group>
                             <button
                                 type="button"
+
+                                data-nav-group-toggle
                                 class="sidebar-link sidebar-group-toggle flex w-full items-center overflow-hidden rounded-lg px-4 py-2.5 text-[15px] font-bold text-white/90 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                                 aria-expanded="{{ $item['active'] ? 'true' : 'false' }}"
-                                aria-controls="catalogs-nav"
+                                aria-controls="nav-group-{{ $loop->index }}"
                                 title="{{ $item['label'] }}"
                             >
                                 <i data-lucide="{{ $item['icon'] }}" class="h-6 w-6 shrink-0"></i>
@@ -220,7 +222,7 @@
                             </button>
 
                             <div
-                                id="catalogs-nav"
+                                id="nav-group-{{ $loop->index }}"
                                 data-nav-group-panel
                                 @class([
                                     'sidebar-children mt-1 space-y-1',

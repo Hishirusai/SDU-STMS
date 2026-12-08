@@ -121,9 +121,9 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 5px;
             height: 32px;
-            padding: 0 14px;
+            padding: 0 10px;
             border: 1px solid transparent;
             border-radius: 6px;
             font-size: 11px;
@@ -201,7 +201,7 @@
                     <h1 class="text-[26px] font-bold leading-none tracking-tight text-[#1B2559]">
                         {{ $page['title'] }}
                     </h1>
-                    <p class="mt-1 max-w-[780px] text-[14px] font-bold leading-snug text-[#1B2559]">
+                    <p class="mt-1 max-w-[780px] text-balance text-[14px] font-bold leading-snug text-[#1B2559]">
                         {{ $page['subtitle'] }}
                     </p>
                 </div>
@@ -282,12 +282,12 @@
                 <div class="mt-4 overflow-hidden rounded-lg border border-slate-200">
                     <div class="overflow-x-auto">
                         <div class="catalog-scroll max-h-[420px] overflow-y-auto">
-                            <table class="w-full min-w-[640px] border-collapse text-left">
+                            <table class="w-full min-w-[880px] border-collapse text-left">
                                 <thead>
                                     <tr>
-                                        <th scope="col" class="sticky top-0 z-10 w-[58%] bg-[#F4F7FE] px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Name</th>
+                                        <th scope="col" class="sticky top-0 z-10 w-[54%] bg-[#F4F7FE] px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Name</th>
                                         <th scope="col" class="sticky top-0 z-10 w-[20%] bg-[#F4F7FE] px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Status</th>
-                                        <th scope="col" class="sticky top-0 z-10 w-[22%] bg-[#F4F7FE] px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Actions</th>
+                                        <th scope="col" class="sticky top-0 z-10 w-[26%] bg-[#F4F7FE] px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Actions</th>
                                     </tr>
                                 </thead>
 
@@ -312,7 +312,7 @@
                                                 </span>
                                             </td>
                                             <td class="px-4 py-3.5 text-right">
-                                                <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                                                <div class="inline-flex flex-nowrap items-center justify-end gap-1.5">
                                                     <button
                                                         type="button"
                                                         data-rename
@@ -691,7 +691,7 @@
                         </span>
                     </td>
                     <td class="px-4 py-3.5 text-right">
-                        <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                        <div class="inline-flex flex-nowrap items-center justify-end gap-1.5">
                             <button type="button" data-rename class="catalog-btn catalog-btn--rename" aria-label="Rename ${escapeHtml(item.name)}">
                                 <i data-lucide="pencil" class="h-3.5 w-3.5" aria-hidden="true"></i>
                                 Rename
