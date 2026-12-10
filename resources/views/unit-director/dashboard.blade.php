@@ -233,13 +233,13 @@
                 </div>
             </div>
 
-            <div class="ml-auto flex w-full shrink-0 flex-wrap items-center justify-end gap-2 lg:mr-[216px] lg:w-auto">
+            <div class="ml-auto flex w-full shrink-0 flex-wrap items-center justify-end gap-2 xl:mr-[240px] xl:w-auto">
                 <div class="relative">
                     <label for="academicYear" class="sr-only">Academic year</label>
 
                     <select
                         id="academicYear"
-                        class="h-9 w-[185px] max-w-full appearance-none rounded-lg border border-[#1A237E] bg-white
+                        class="h-9 w-auto min-w-[185px] max-w-full appearance-none rounded-lg border border-[#1A237E] bg-white
                                pl-3 pr-8 text-[11px] font-bold text-[#1B2559] shadow-sm transition
                                focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
                     >
@@ -336,9 +336,9 @@
                 </div>
 
                 <div class="mt-9 flex flex-wrap items-center gap-x-3 gap-y-3">
-                    <div class="flex items-center gap-2">
+                    <div class="flex min-w-0 items-center gap-2">
                         <label for="breakdownOffice" class="shrink-0 text-[13px] font-bold text-[#1B2559]">Office:</label>
-                        <div class="relative">
+                        <div class="relative min-w-0">
                             <select
                                 id="breakdownOffice"
                                 class="h-10 w-[140px] max-w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-8
@@ -355,9 +355,9 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex min-w-0 items-center gap-2">
                         <label for="breakdownMode" class="shrink-0 text-[13px] font-bold text-[#1B2559]">Breakdown:</label>
-                        <div class="relative">
+                        <div class="relative min-w-0">
                             <select
                                 id="breakdownMode"
                                 class="h-10 w-[140px] max-w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-8
@@ -372,9 +372,9 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex min-w-0 items-center gap-2">
                         <label for="breakdownCategory" class="shrink-0 text-[13px] font-bold text-[#1B2559]">Category:</label>
-                        <div class="relative">
+                        <div class="relative min-w-0">
                             <select
                                 id="breakdownCategory"
                                 class="h-10 w-[200px] max-w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-8
@@ -512,7 +512,7 @@
                         aria-pressed="false"
                         aria-controls="staffRecordsPanel"
                         aria-label="Show {{ $group['label'] }} records"
-                        class="staff-card flex min-h-[132px] min-w-0 cursor-pointer items-center rounded-xl py-4
+                        class="staff-card @container flex min-h-[132px] min-w-0 cursor-pointer items-center rounded-xl py-4
                                focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40
                                {{ in_array($group['key'], ['total', 'SDU'], true) ? 'flex-col justify-center gap-2 px-3 text-center' : 'justify-between gap-3 px-4 text-left' }}
                                {{ $group['key'] === 'total' ? 'col-span-full sm:col-span-1 xl:row-span-2' : '' }}
@@ -565,8 +565,7 @@
                                     {{ $group['trainings'] }} trainings
                                 </span>
                             </span>
-
-                            <span class="shrink-0 text-[30px] font-bold leading-none">{{ $group['staff'] }}</span>
+                            <span data-staff-number class="shrink-0 text-[30px] font-bold leading-none @min-[170px]:pr-3">{{ $group['staff'] }}</span>
                         @endif
                     </article>
                 @endforeach
@@ -782,7 +781,7 @@
                         <div class="rounded-lg border border-slate-100 border-l-4 border-l-[#1A237E] bg-[#FAFBFF] px-3 py-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <p class="text-[13px] font-bold text-[#1B2559]">{{ $row['name'] }}</p>
-                                <p class="text-[10px] font-bold" style="color: {{ $row['color'] }}">
+                                <p class="text-[12px] font-bold" style="color: {{ $row['color'] }}">
                                     {{ $row['covered'] }}/{{ $row['total'] }} staff ({{ $row['percent'] }}%)
                                 </p>
                             </div>
@@ -802,8 +801,8 @@
 
     {{-- ========== Pending Account Registrations modal ========== --}}
     <div id="requestsModal" data-modal role="dialog" aria-modal="true" aria-labelledby="requestsModalTitle"
-         class="no-print fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto overscroll-contain bg-slate-950/50 p-4">
-        <div class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-5 shadow-xl sm:p-6">
+         class="no-print fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto overscroll-contain bg-black/60 p-4">
+        <div class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-xl border-[4px] border-[#1A237E] bg-white p-5 shadow-2xl sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex min-w-0 items-center gap-2.5">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700">
@@ -869,8 +868,8 @@
 
     {{-- Approve confirmation --}}
     <div id="approveModal" data-modal role="dialog" aria-modal="true" aria-labelledby="approveModalTitle"
-         class="no-print fixed inset-0 z-[60] hidden items-center justify-center overflow-y-auto overscroll-contain bg-slate-950/50 p-4">
-        <div class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-6 text-center shadow-xl">
+         class="no-print fixed inset-0 z-[60] hidden items-center justify-center overflow-y-auto overscroll-contain bg-black/60 p-4">
+        <div class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-xl border-[4px] border-[#1A237E] bg-white p-6 text-center shadow-2xl">
             <h3 id="approveModalTitle" class="flex items-center justify-center gap-2 text-[18px] font-bold text-[#1B2559]">
                 <i data-lucide="user-check" class="h-5 w-5 text-[#10B981]" aria-hidden="true"></i>
                 Approve Account?
@@ -887,8 +886,8 @@
 
     {{-- Reject with reason --}}
     <div id="rejectModal" data-modal role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle"
-         class="no-print fixed inset-0 z-[60] hidden items-center justify-center overflow-y-auto overscroll-contain bg-slate-950/50 p-4">
-        <div class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+         class="no-print fixed inset-0 z-[60] hidden items-center justify-center overflow-y-auto overscroll-contain bg-black/60 p-4">
+        <div class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-xl border-[4px] border-[#1A237E] bg-white p-6 shadow-2xl">
             <h3 id="rejectModalTitle" class="flex items-center justify-center gap-2 text-center text-[18px] font-bold text-[#EF4444]">
                 <i data-lucide="user-round-x" class="h-5 w-5" aria-hidden="true"></i>
                 Reject Account Request
@@ -912,8 +911,8 @@
 
     {{-- ========== Upcoming Trainings modal ========== --}}
     <div id="trainingsModal" data-modal role="dialog" aria-modal="true" aria-labelledby="trainingsModalTitle"
-         class="no-print fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto overscroll-contain bg-slate-950/50 p-4">
-        <div class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-5xl overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-5 shadow-xl sm:p-6">
+         class="no-print fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto overscroll-contain bg-black/60 p-4">
+        <div class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-5xl overflow-y-auto overscroll-contain rounded-xl border-[4px] border-[#1A237E] bg-white p-5 shadow-2xl sm:p-6">
             <div class="flex items-center justify-between gap-3">
                 <div class="flex min-w-0 items-center gap-2.5">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700">

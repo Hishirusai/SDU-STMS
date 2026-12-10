@@ -400,8 +400,8 @@
                             <button
                                 type="button"
                                 data-modal-close
-                                class="event-modal-close flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center
-                                       text-[#1B2559] focus:outline-none
+                                class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg
+                                       text-[#1B2559] transition hover:bg-slate-100 focus:outline-none
                                        focus-visible:ring-2 focus-visible:ring-[#1A237E]/40"
                                 aria-label="Close {{ $stat['modal_title'] }}"
                             >

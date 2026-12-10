@@ -49,20 +49,6 @@
                 </div>
             </div>
 
-            <div class="ml-auto flex w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:mr-11 lg:w-auto">
-                <button
-                    type="button"
-                    data-send-notification-open
-                    aria-haspopup="dialog"
-                    class="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#64748B] px-3.5 text-[11px]
-                           font-bold text-white shadow-sm transition hover:bg-[#475569] focus:outline-none
-                           focus-visible:ring-2 focus-visible:ring-[#64748B]/40"
-                >
-                    <i data-lucide="send" class="h-4 w-4" aria-hidden="true"></i>
-                    Send Notification
-                    <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
-                </button>
-            </div>
         </div>
     </header>
 

@@ -52,54 +52,14 @@ select {
     }
 }
 
-/* ------------------------------------------------------------------
-    Event modal hover feedback
-    The modal appears instantly (no entrance fade/scale); only the
-    panel's border/shadow and the close button react to hover.
-    ------------------------------------------------------------------ */
-.modal-panel {
-    transition: box-shadow 200ms ease, border-color 200ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .modal-panel:hover {
-        border-color: #2A35A8;
-        box-shadow: 0 30px 64px -18px rgba(0, 0, 0, 0.55);
-    }
-}
-
-/* Close button: navy on hover with a soft pop. */
-.event-modal-close {
-    transform-origin: center;
-    transition: color 180ms ease, transform 180ms ease;
-}
-
-.event-modal-close:hover {
-    color: #1A237E;
-    transform: scale(1.15);
-}
-
-.event-modal-close:active {
-    transform: scale(0.92);
-}
-
-/* Modal close icon matches the prototype's bolder x. */
-.event-modal-close svg {
-    stroke-width: 3;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .event-card,
-    .modal-panel,
-    .event-modal-close,
     select {
         transition: none;
     }
 
     .event-card:hover,
-    .event-card:active,
-    .event-modal-close:hover,
-    .event-modal-close:active {
+    .event-card:active {
         transform: none;
     }
 }

@@ -27,46 +27,9 @@
 
         /* The shared type scale lives in resources/css/app.css. */
 
-        /* Shared modal feedback (matches the staff event modals). */
-        .modal-panel {
-            transition: box-shadow 200ms ease, border-color 200ms ease;
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-            .modal-panel:hover {
-                border-color: #2A35A8;
-                box-shadow: 0 30px 64px -18px rgba(0, 0, 0, 0.55);
-            }
-        }
-
-        .event-modal-close {
-            transform-origin: center;
-            transition: color 180ms ease, transform 180ms ease;
-        }
-
-        .event-modal-close:hover {
-            color: #1A237E;
-            transform: scale(1.15);
-        }
-
-        .event-modal-close:active {
-            transform: scale(0.92);
-        }
-
+        /* Shared modal close icon (no hover animation). */
         .event-modal-close svg {
             stroke-width: 3;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .modal-panel,
-            .event-modal-close {
-                transition: none;
-            }
-
-            .event-modal-close:hover,
-            .event-modal-close:active {
-                transform: none;
-            }
         }
     </style>
 
@@ -81,19 +44,33 @@
 
         <!-- Main column -->
         <div class="relative flex min-w-0 flex-1 flex-col">
-            @yield('content')
+            <!-- Shared Office Head actions (Send Notification + notifications bell) -->
+            <div class="relative z-20 flex flex-wrap items-center justify-end gap-2 px-4 pt-4 sm:px-6 lg:pointer-events-none lg:absolute lg:right-8 lg:top-10 lg:px-0 lg:pt-0">
+                <button
+                    type="button"
+                    data-send-notification-open
+                    aria-haspopup="dialog"
+                    class="pointer-events-auto flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#64748B]
+                           px-3.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-[#475569]
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-[#64748B]/40"
+                >
+                    <i data-lucide="send" class="h-4 w-4" aria-hidden="true"></i>
+                    Send Notification
+                    <i data-lucide="chevron-down" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                </button>
 
-            <!-- Office head notifications control -->
-            <button
-                type="button"
-                class="absolute right-4 top-8 z-20 flex h-9 w-9 items-center justify-center rounded-lg
-                       bg-[#4318FF] text-white shadow-sm transition hover:bg-[#3510D6]
-                       focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40
-                       sm:right-6 sm:top-10 lg:right-8"
-                aria-label="Notifications"
-            >
-                <i data-lucide="bell" class="h-5 w-5"></i>
-            </button>
+                <button
+                    type="button"
+                    class="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg
+                           bg-[#4318FF] text-white shadow-sm transition hover:bg-[#3510D6]
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
+                    aria-label="Notifications"
+                >
+                    <i data-lucide="bell" class="h-5 w-5"></i>
+                </button>
+            </div>
+
+            @yield('content')
         </div>
     </div>
 

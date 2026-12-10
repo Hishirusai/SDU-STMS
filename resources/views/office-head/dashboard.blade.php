@@ -5,6 +5,35 @@
     $office = $officeCode;
     $displayName = auth()->user()?->name ?? 'Carlos Miguel V. Tingson';
 
+    // Office badge palette, matching the Unit Director dashboard.
+    $officeColors = [
+        'SDU' => '#4318FF',
+        'ACCA' => '#F59E0B',
+        'ACES' => '#10B981',
+        'ACLG' => '#EF4444',
+        'APC' => '#06B6D4',
+        'CCES' => '#8B5CF6',
+        'ALTEC' => '#F97316',
+    ];
+
+    // Picks white or dark navy text, whichever reads better on the given color.
+    $officeTextColors = array_map(static function (string $hex): string {
+        $channels = array_map(fn ($part) => hexdec($part) / 255, str_split(ltrim($hex, '#'), 2));
+        [$r, $g, $b] = array_map(
+            fn ($v) => $v <= 0.03928 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4,
+            $channels
+        );
+        $luminance = 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
+
+        $whiteContrast = 1.05 / ($luminance + 0.05);
+        $navyContrast = ($luminance + 0.05) / (0.0228 + 0.05);
+
+        return $navyContrast > $whiteContrast ? '#1B2559' : '#FFFFFF';
+    }, $officeColors);
+
+    $filterClass = 'h-9 rounded-lg border border-slate-300 bg-white px-2 text-[11px] font-bold text-[#1B2559] shadow-sm '
+        . 'focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20';
+
     $academicYears = ['2025-2026', '2026-2027', '2024-2025'];
 
     // Frontend preview data: exactly one record per card / table.
@@ -28,8 +57,13 @@
     ];
 
     $coverage = [
-        ['name' => 'Environmental Stewardship', 'covered' => '1/1 staff covered'],
+        ['name' => 'Environmental Stewardship', 'covered' => 1, 'total' => 1, 'color' => '#3B82F6'],
     ];
+
+    foreach ($coverage as &$coverageRow) {
+        $coverageRow['percent'] = (int) round($coverageRow['covered'] / max(1, $coverageRow['total']) * 100);
+    }
+    unset($coverageRow);
 
     $topPerformers = [
         ['rank' => 1, 'name' => $displayName, 'score' => $staffRecords[0]['total']],
@@ -139,13 +173,13 @@
                 </div>
             </div>
 
-            <div class="ml-auto flex w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:mr-11 lg:w-auto">
+            <div class="ml-auto flex w-full shrink-0 flex-wrap items-center justify-end gap-2 xl:mr-[240px] xl:w-auto">
                 <div class="relative">
                     <label for="academicYear" class="sr-only">Academic year</label>
 
                     <select
                         id="academicYear"
-                        class="h-9 w-[185px] appearance-none rounded-lg border border-[#1A237E] bg-white
+                        class="h-9 w-auto min-w-[185px] max-w-full appearance-none rounded-lg border border-[#1A237E] bg-white
                                pl-3 pr-8 text-[11px] font-bold text-[#1B2559] shadow-sm transition
                                focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
                     >
@@ -170,19 +204,6 @@
                 >
                     <i data-lucide="calendar-plus" class="h-4 w-4" aria-hidden="true"></i>
                     Assign Training
-                </button>
-
-                <button
-                    type="button"
-                    data-send-notification-open
-                    aria-haspopup="dialog"
-                    class="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#64748B] px-3.5 text-[11px]
-                           font-bold text-white shadow-sm transition hover:bg-[#475569] focus:outline-none
-                           focus-visible:ring-2 focus-visible:ring-[#64748B]/40"
-                >
-                    <i data-lucide="send" class="h-4 w-4" aria-hidden="true"></i>
-                    Send Notification
-                    <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
                 </button>
             </div>
         </div>
@@ -295,83 +316,90 @@
         </section>
 
         <!-- Training Role Breakdown and Needs Attention -->
-        <section class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2" aria-label="Training insights">
+        <section class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-stretch" aria-label="Training insights">
 
             <!-- Training Role Breakdown -->
-            <article class="rounded-xl border-[4px] border-[#1A237E] bg-white px-5 pb-6 pt-4 shadow-sm">
-                <h2 class="text-[18px] font-bold leading-tight text-[#1B2559]">
+            <article class="rounded-xl border-[4px] border-[#1A237E] bg-white p-5 shadow-sm sm:p-6">
+                <h2 class="text-[22px] font-bold leading-tight text-[#1B2559]">
                     Training Role Breakdown
                 </h2>
-                <p class="mt-1 text-xs leading-snug text-slate-500">
+                <p class="mt-1 text-[13px] leading-snug text-slate-500">
                     {{ $officeCode }} only — counts and percentages by role or category for your office.
                 </p>
 
-                <div class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-2">
-                    <label for="officeFilter" class="text-xs font-bold text-[#1B2559]">Office:</label>
+                <div class="mt-9 flex flex-wrap items-center gap-x-3 gap-y-3">
+                    <div class="flex min-w-0 items-center gap-2">
+                        <label for="officeFilter" class="shrink-0 text-[13px] font-bold text-[#1B2559]">Office:</label>
 
-                    <div class="relative">
-                        <select
-                            id="officeFilter"
-                            data-office-locked
-                            disabled
-                            aria-disabled="true"
-                            tabindex="-1"
-                            title="Locked to your signed-in office"
-                            class="h-[30px] w-[180px] cursor-default appearance-none rounded border border-slate-300 bg-white
-                                   pl-2 pr-7 text-xs font-bold text-[#1B2559] shadow-sm
-                                   disabled:opacity-100 focus:outline-none"
-                        >
-                            <option value="{{ $officeCode }}" selected>{{ $officeCode }}</option>
-                        </select>
+                        <div class="relative min-w-0">
+                            <select
+                                id="officeFilter"
+                                data-office-locked
+                                disabled
+                                aria-disabled="true"
+                                tabindex="-1"
+                                title="Locked to your signed-in office"
+                                class="h-10 w-[140px] max-w-full cursor-default appearance-none rounded-lg border border-slate-300 bg-white
+                                       pl-3 pr-8 text-[13px] font-bold text-[#1B2559] shadow-sm sm:w-[155px]
+                                       disabled:opacity-100 focus:outline-none"
+                            >
+                                <option value="{{ $officeCode }}" selected>{{ $officeCode }}</option>
+                            </select>
 
-                        <i
-                            data-lucide="chevron-down"
-                            class="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#1B2559]"
-                        ></i>
+                            <i
+                                data-lucide="chevron-down"
+                                class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#1B2559]"
+                            ></i>
+                        </div>
                     </div>
 
-                    <label for="breakdownMode" class="ml-1 text-xs font-bold text-[#1B2559]">Breakdown:</label>
+                    <div class="flex min-w-0 items-center gap-2">
+                        <label for="breakdownMode" class="shrink-0 text-[13px] font-bold text-[#1B2559]">Breakdown:</label>
 
-                    <div class="relative">
-                        <select
-                            id="breakdownMode"
-                            class="h-[30px] w-[150px] appearance-none rounded border border-slate-300 bg-white
-                                   pl-2 pr-7 text-xs text-[#1B2559] shadow-sm transition
-                                   focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
-                        >
-                            <option value="role">By Role</option>
-                            <option value="category">By Category</option>
-                        </select>
+                        <div class="relative min-w-0">
+                            <select
+                                id="breakdownMode"
+                                class="h-10 w-[140px] max-w-full appearance-none rounded-lg border border-slate-300 bg-white
+                                       pl-3 pr-8 text-[13px] text-[#1B2559] shadow-sm transition sm:w-[155px]
+                                       focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
+                            >
+                                <option value="role">By Role</option>
+                                <option value="category">By Category</option>
+                            </select>
 
-                        <i
-                            data-lucide="chevron-down"
-                            class="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#1B2559]"
-                        ></i>
+                            <i
+                                data-lucide="chevron-down"
+                                class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#1B2559]"
+                            ></i>
+                        </div>
                     </div>
 
-                    <label for="categoryFilter" class="ml-1 text-xs font-bold text-[#1B2559]">Category:</label>
+                    <div class="flex min-w-0 items-center gap-2">
+                        <label for="categoryFilter" class="shrink-0 text-[13px] font-bold text-[#1B2559]">Category:</label>
 
-                    <div class="relative">
-                        <select
-                            id="categoryFilter"
-                            class="h-[30px] w-[210px] appearance-none rounded border border-slate-300 bg-white
-                                   pl-2 pr-7 text-xs text-[#1B2559] shadow-sm transition
-                                   focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
-                        >
-                            <option value="">All Categories</option>
-                            @foreach ($coverage as $category)
-                                <option value="{{ $category['name'] }}">{{ $category['name'] }}</option>
-                            @endforeach
-                        </select>
+                        <div class="relative min-w-0">
+                            <select
+                                id="categoryFilter"
+                                class="h-10 w-[200px] max-w-full appearance-none rounded-lg border border-slate-300 bg-white
+                                       pl-3 pr-8 text-[13px] text-[#1B2559] shadow-sm transition sm:w-[275px]
+                                       focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
+                            >
+                                <option value="">All Categories</option>
+                                @foreach ($coverage as $category)
+                                    <option value="{{ $category['name'] }}">{{ $category['name'] }}</option>
+                                @endforeach
+                            </select>
 
-                        <i
-                            data-lucide="chevron-down"
-                            class="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#1B2559]"
-                        ></i>
+                            <i
+                                data-lucide="chevron-down"
+                                class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#1B2559]"
+                            ></i>
+                        </div>
                     </div>
                 </div>
 
-                <div class="mt-4 flex h-5 w-full overflow-hidden rounded-full bg-[#E2E8F0]" aria-hidden="true">
+                <div class="mt-4 flex h-7 w-full overflow-hidden rounded-full bg-[#E2E8F0]" role="img"
+                     aria-label="Share of each training role">
                     @foreach ($roleBreakdown as $role)
                         @if ($role['width'] > 0)
                             <div
@@ -382,19 +410,16 @@
                     @endforeach
                 </div>
 
-                <div class="mt-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <ul class="mt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
                     @foreach ($roleBreakdown as $role)
-                        <div class="flex min-w-0 items-center gap-2 text-xs font-semibold text-[#1B2559]">
-                            <span
-                                class="h-2.5 w-2.5 shrink-0 rounded-full"
-                                style="background-color: {{ $role['color'] }}"
-                            ></span>
-                            <span class="truncate">
+                        <li class="flex items-center gap-1.5 text-[13px] font-bold text-[#1B2559]">
+                            <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: {{ $role['color'] }}"></span>
+                            <span class="min-w-0">
                                 {{ $role['label'] }} ({{ $role['percent'] }} / {{ $role['count'] }})
                             </span>
-                        </div>
+                        </li>
                     @endforeach
-                </div>
+                </ul>
             </article>
 
             <!-- Needs Attention -->
@@ -586,7 +611,7 @@
                         </p>
                     </div>
 
-                    <div class="no-print flex items-center gap-2">
+                    <div class="no-print flex flex-wrap items-center gap-2">
                         <div class="relative">
                             <label for="coverageOffice" class="sr-only">Office</label>
                             <select
@@ -596,8 +621,8 @@
                                 aria-disabled="true"
                                 tabindex="-1"
                                 title="Locked to your signed-in office"
-                                class="h-9 w-[100px] cursor-default appearance-none rounded-lg border border-slate-300 bg-white
-                                       pl-3 pr-7 text-[11px] font-bold text-[#1B2559] shadow-sm
+                                class="h-9 w-[125px] max-w-full cursor-default appearance-none rounded-lg border border-slate-300 bg-white
+                                       pl-3 pr-8 text-[11px] font-bold text-[#1B2559] shadow-sm
                                        disabled:opacity-100 focus:outline-none"
                             >
                                 <option value="{{ $officeCode }}" selected>{{ $officeCode }}</option>
@@ -605,7 +630,7 @@
 
                             <i
                                 data-lucide="chevron-down"
-                                class="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#1B2559]"
+                                class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#1B2559]"
                             ></i>
                         </div>
 
@@ -622,11 +647,22 @@
                     </div>
                 </div>
 
-                <div class="dashboard-scroll mt-4 max-h-[236px] space-y-2 overflow-y-auto pr-1">
+                <div class="dashboard-scroll mt-4 max-h-[320px] space-y-2 overflow-y-auto pr-1">
                     @foreach ($coverage as $row)
-                        <div class="rounded-lg border-l-4 border-[#1A237E] bg-[#E0E7FF] px-3 py-2.5">
-                            <p class="text-[13px] font-bold text-[#1B2559]">{{ $row['name'] }}</p>
-                            <p class="mt-0.5 text-[11px] text-[#1B2559]">{{ $row['covered'] }}</p>
+                        <div class="rounded-lg border border-slate-100 border-l-4 border-l-[#1A237E] bg-[#FAFBFF] px-3 py-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="text-[13px] font-bold text-[#1B2559]">{{ $row['name'] }}</p>
+                                <p class="text-[12px] font-bold" style="color: {{ $row['color'] }}">
+                                    {{ $row['covered'] }}/{{ $row['total'] }} staff ({{ $row['percent'] }}%)
+                                </p>
+                            </div>
+
+                            <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+                                <div
+                                    class="h-full rounded-full"
+                                    style="width: {{ $row['percent'] }}%; background-color: {{ $row['color'] }}"
+                                ></div>
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -752,208 +788,176 @@
         </section>
     </main>
 
+    {{-- ========== Pending Account Registrations modal ========== --}}
     <div
         id="pendingAccountsModal"
-        class="no-print fixed inset-0 z-50 hidden overflow-y-auto bg-black/60 p-4 sm:p-6"
+        class="no-print fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto overscroll-contain bg-black/60 p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pendingAccountsTitle"
         aria-hidden="true"
     >
-        <div class="flex min-h-full items-center justify-center">
-            <section
-                class="w-full max-w-[760px] rounded-xl border-[4px] border-[#1A237E] bg-white p-6 shadow-2xl focus:outline-none"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="pendingAccountsTitle"
-                tabindex="-1"
-            >
-                <div class="flex items-center justify-between gap-4">
-                    <h2 id="pendingAccountsTitle" class="text-[24px] font-bold leading-tight text-black">
+        <div
+            data-modal-panel
+            tabindex="-1"
+            class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-xl border-[4px] border-[#1A237E] bg-white p-5 shadow-2xl focus:outline-none sm:p-6"
+        >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700">
+                        <i data-lucide="user-round-plus" class="h-4 w-4" aria-hidden="true"></i>
+                    </span>
+                    <h2 id="pendingAccountsTitle" class="text-[18px] font-bold text-[#1B2559]">
                         Pending Account Registrations
                     </h2>
-                    <div class="flex shrink-0 items-center gap-3">
-                        <span class="hidden rounded-md bg-[#10B981] px-3 py-1.5 text-[10px] font-bold leading-tight text-white sm:inline-flex">
-                            Director — Detailed History
-                        </span>
-                        <button
-                            type="button"
-                            id="pendingAccountsClose"
-                            class="event-modal-close flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center
-                                   text-[#1B2559] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A237E]/40"
-                            aria-label="Close pending account registrations"
-                        >
-                            <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
-                        </button>
-                    </div>
                 </div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#10B981] px-3.5 text-[11px] font-bold text-white shadow-sm">
+                        <i data-lucide="history" class="h-4 w-4" aria-hidden="true"></i>
+                        Detailed History
+                    </span>
+                    <button
+                        type="button"
+                        id="pendingAccountsClose"
+                        aria-label="Close pending account registrations"
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#1B2559] transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A237E]/40"
+                    >
+                        <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
 
-                <div class="mt-5">
-                    <div class="overflow-x-auto rounded-lg border border-slate-200">
-                        <table class="w-full min-w-[560px] table-fixed border-collapse text-left">
-                            <colgroup>
-                                <col class="w-[20%]">
-                                <col class="w-[26%]">
-                                <col class="w-[18%]">
-                                <col class="w-[36%]">
-                            </colgroup>
-                            <thead class="bg-[#F4F7FE]">
-                                <tr>
-                                    <th scope="col" class="px-3 py-3 text-[12px] font-bold uppercase leading-tight tracking-wide text-[#1B2559]">Name</th>
-                                    <th scope="col" class="px-3 py-3 text-[12px] font-bold uppercase leading-tight tracking-wide text-[#1B2559]">Email</th>
-                                    <th scope="col" class="px-3 py-3 text-[12px] font-bold uppercase leading-tight tracking-wide text-[#1B2559]">Requested Office</th>
-                                    <th scope="col" class="px-3 py-3 text-[12px] font-bold uppercase leading-tight tracking-wide text-[#1B2559]">Action</th>
+            <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200">
+                <div class="dashboard-scroll max-h-[360px] overflow-y-auto">
+                    <table class="w-full min-w-[640px] border-collapse text-left">
+                        <thead>
+                            <tr>
+                                @foreach (['Name', 'Email', 'Requested Office', 'Action'] as $th)
+                                    <th scope="col" class="sticky top-0 z-10 whitespace-nowrap bg-slate-50 px-3 py-3 text-left align-middle text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">{{ $th }}</th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($pendingAccounts as $account)
+                                <tr class="border-t border-slate-200">
+                                    <td class="whitespace-nowrap px-3 py-3 align-middle text-[13px] font-bold text-[#1B2559]">
+                                        {{ $account['name'] }}
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-3 align-middle text-[13px] text-[#1B2559]">
+                                        {{ $account['email'] }}
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-3 align-middle">
+                                        <span
+                                            class="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold"
+                                            style="background-color: {{ $officeColors[$account['requested_office']] ?? '#64748B' }}; color: {{ $officeTextColors[$account['requested_office']] ?? '#FFFFFF' }}"
+                                        >
+                                            {{ $account['requested_office'] }}
+                                        </span>
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-3 align-middle">
+                                        <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#FEF3C7] px-2.5 py-1 text-[10px] font-bold text-[#92400E]">
+                                            <i data-lucide="shield" class="h-3 w-3" aria-hidden="true"></i>
+                                            SDU Director only
+                                        </span>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($pendingAccounts as $account)
-                                    <tr class="border-t border-slate-200 align-top">
-                                        <td class="break-words px-3 py-3 text-[12px] font-bold leading-snug text-[#1B2559]">
-                                            {{ $account['name'] }}
-                                        </td>
-                                        <td class="break-all px-3 py-3 text-[12px] leading-snug text-[#1B2559]">
-                                            {{ $account['email'] }}
-                                        </td>
-                                        <td class="px-3 py-3 text-[12px]">
-                                            <span class="inline-flex rounded-full bg-[#FEF3C7] px-2.5 py-1 text-[11px] font-bold text-[#92400E]">
-                                                {{ $account['requested_office'] }}
-                                            </span>
-                                        </td>
-                                        <td class="px-3 py-3 text-[11px] leading-snug text-[#B45309]">
-                                            <span class="font-bold">Director only</span> — approval is handled by the SDU Director.
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="4" class="px-3 py-6 text-center text-[12px] text-slate-500">
-                                            No pending account registrations.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-4 py-8 text-center text-[13px] text-slate-500">
+                                        No pending account registrations.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
-            </section>
+            </div>
         </div>
     </div>
 
+    {{-- ========== Upcoming Trainings modal ========== --}}
     <div
         id="upcomingTrainingsModal"
-        class="no-print fixed inset-0 z-50 hidden overflow-y-auto bg-black/60 p-4 sm:p-6"
+        class="no-print fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto overscroll-contain bg-black/60 p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="upcomingTrainingsTitle"
         aria-hidden="true"
     >
-        <div class="flex min-h-full items-center justify-center">
-            <section
-                class="w-full max-w-[860px] rounded-xl border-[4px] border-[#1A237E] bg-white p-6 shadow-2xl focus:outline-none"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="upcomingTrainingsTitle"
-                tabindex="-1"
-            >
-                <div class="flex items-center justify-between gap-4">
-                    <h2 id="upcomingTrainingsTitle" class="text-[24px] font-bold leading-tight text-black">
+        <div
+            data-modal-panel
+            tabindex="-1"
+            class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-5xl overflow-y-auto overscroll-contain rounded-xl border-[4px] border-[#1A237E] bg-white p-5 shadow-2xl focus:outline-none sm:p-6"
+        >
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700">
+                        <i data-lucide="calendar-clock" class="h-4 w-4" aria-hidden="true"></i>
+                    </span>
+                    <h2 id="upcomingTrainingsTitle" class="text-[18px] font-bold text-[#1B2559]">
                         Upcoming Trainings
                     </h2>
-
-                    <button
-                        type="button"
-                        data-upcoming-close
-                        class="event-modal-close flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center
-                               text-[#1B2559] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A237E]/40"
-                        aria-label="Close upcoming trainings"
-                    >
-                        <i data-lucide="x" class="h-4 w-4"></i>
-                    </button>
                 </div>
+                <button
+                    type="button"
+                    data-upcoming-close
+                    aria-label="Close upcoming trainings"
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#1B2559] transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A237E]/40"
+                >
+                    <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+                </button>
+            </div>
 
-                <div class="mt-5 flex flex-wrap items-center gap-2">
-                    <div class="min-w-[180px] flex-1">
-                        <label for="upcomingSearch" class="sr-only">Search by name</label>
-                        <input
-                            type="search"
-                            id="upcomingSearch"
-                            placeholder="Search by name..."
-                            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-[11px]
-                                   text-[#1B2559] shadow-sm transition placeholder:text-slate-400
-                                   focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
-                        >
-                    </div>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+                <label for="upcomingSearch" class="sr-only">Search by name</label>
+                <input
+                    type="search"
+                    id="upcomingSearch"
+                    placeholder="Search by name..."
+                    class="h-9 min-w-[180px] flex-1 rounded-lg border border-slate-300 bg-white px-3 text-[11px]
+                           text-[#1B2559] shadow-sm placeholder:text-slate-400
+                           focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
+                >
 
-                    <div class="relative">
-                        <label for="upcomingOffice" class="sr-only">Office</label>
-                        <select
-                            id="upcomingOffice"
-                            data-office-locked
-                            disabled
-                            aria-disabled="true"
-                            tabindex="-1"
-                            title="Locked to your signed-in office"
-                            class="h-9 w-[100px] cursor-default appearance-none rounded-lg border border-slate-300 bg-white
-                                   pl-3 pr-8 text-[11px] font-bold text-[#1B2559] shadow-sm
-                                   disabled:opacity-100 focus:outline-none"
-                        >
-                            <option value="{{ $officeCode }}" selected>{{ $officeCode }}</option>
-                        </select>
+                <label for="upcomingOffice" class="sr-only">Office</label>
+                <select
+                    id="upcomingOffice"
+                    data-office-locked
+                    disabled
+                    aria-disabled="true"
+                    tabindex="-1"
+                    title="Locked to your signed-in office"
+                    class="{{ $filterClass }} cursor-default disabled:opacity-100"
+                >
+                    <option value="{{ $officeCode }}" selected>{{ $officeCode }}</option>
+                </select>
 
-                        <i
-                            data-lucide="chevron-down"
-                            class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#1B2559]"
-                        ></i>
-                    </div>
+                <select id="upcomingRole" aria-label="Role" class="{{ $filterClass }}">
+                    <option value="">All Roles</option>
+                    <option value="Participant">Participant</option>
+                    <option value="Facilitator">Facilitator</option>
+                    <option value="Organizer">Organizer</option>
+                    <option value="Speaker">Speaker</option>
+                </select>
 
-                    <div class="relative">
-                        <label for="upcomingRole" class="sr-only">Role</label>
-                        <select
-                            id="upcomingRole"
-                            class="h-9 w-[118px] appearance-none rounded-lg border border-slate-300 bg-white
-                                   pl-3 pr-8 text-[11px] font-bold text-[#1B2559] shadow-sm transition
-                                   focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
-                        >
-                            <option value="">All Roles</option>
-                            <option value="Participant">Participant</option>
-                            <option value="Facilitator">Facilitator</option>
-                            <option value="Organizer">Organizer</option>
-                            <option value="Speaker">Speaker</option>
-                        </select>
+                <select id="upcomingCategory" aria-label="Category" class="{{ $filterClass }}">
+                    <option value="">All Categories</option>
+                    @foreach ($coverage as $category)
+                        <option value="{{ $category['name'] }}">{{ $category['name'] }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-                        <i
-                            data-lucide="chevron-down"
-                            class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#1B2559]"
-                        ></i>
-                    </div>
-
-                    <div class="relative">
-                        <label for="upcomingCategory" class="sr-only">Category</label>
-                        <select
-                            id="upcomingCategory"
-                            class="h-9 w-[190px] appearance-none rounded-lg border border-slate-300 bg-white
-                                   pl-3 pr-8 text-[11px] font-bold text-[#1B2559] shadow-sm transition
-                                   focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
-                        >
-                            <option value="">All Categories</option>
-                            @foreach ($coverage as $category)
-                                <option value="{{ $category['name'] }}">{{ $category['name'] }}</option>
-                            @endforeach
-                        </select>
-
-                        <i
-                            data-lucide="chevron-down"
-                            class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#1B2559]"
-                        ></i>
-                    </div>
-                </div>
-
-                <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200">
-                    <table class="w-full min-w-[720px] border-collapse text-left">
-                        <thead class="bg-[#F4F7FE]">
+            <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200">
+                <div class="dashboard-scroll max-h-[360px] overflow-y-auto">
+                    <table class="w-full min-w-[820px] border-collapse text-left">
+                        <thead>
                             <tr>
-                                <th scope="col" class="h-9 w-[23%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Name</th>
-                                <th scope="col" class="h-9 w-[21%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Training</th>
-                                <th scope="col" class="h-9 w-[9%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Office</th>
-                                <th scope="col" class="h-9 w-[12%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Role</th>
-                                <th scope="col" class="h-9 w-[22%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Category</th>
-                                <th scope="col" class="h-9 w-[13%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Date</th>
+                                @foreach (['Name', 'Training', 'Office', 'Role', 'Category', 'Date'] as $th)
+                                    <th scope="col" class="sticky top-0 z-10 bg-slate-50 px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">{{ $th }}</th>
+                                @endforeach
                             </tr>
                         </thead>
-
                         <tbody>
                             @forelse ($upcomingTrainings as $training)
                                 <tr
@@ -963,46 +967,43 @@
                                     data-office="{{ $training['office'] }}"
                                     data-role="{{ $training['role'] }}"
                                     data-category="{{ $training['category'] }}"
-                                    class="border-t border-slate-200"
+                                    class="border-t border-slate-200 transition-colors hover:bg-[#FAFBFF]"
                                 >
-                                    <td class="whitespace-nowrap px-3 py-3.5 text-[12px] font-bold text-[#1B2559]">
+                                    <td class="whitespace-nowrap px-3 py-3 text-[13px] font-bold text-[#1B2559]">
                                         {{ $training['name'] }}
                                     </td>
-                                    <td class="whitespace-nowrap px-3 py-3.5 text-[12px] text-[#1B2559]">
+                                    <td class="px-3 py-3 text-[13px] text-[#1B2559]">
                                         {{ $training['training'] }}
                                     </td>
-                                    <td class="whitespace-nowrap px-3 py-3.5 text-[12px]">
-                                        <span class="inline-flex rounded-full bg-[#F59E0B] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                                    <td class="px-3 py-3">
+                                        <span
+                                            class="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold"
+                                            style="background-color: {{ $officeColors[$training['office']] ?? '#64748B' }}; color: {{ $officeTextColors[$training['office']] ?? '#FFFFFF' }}"
+                                        >
                                             {{ $training['office'] }}
                                         </span>
                                     </td>
-                                    <td class="whitespace-nowrap px-3 py-3.5 text-[12px] text-[#1B2559]">
-                                        {{ $training['role'] }}
-                                    </td>
-                                    <td class="whitespace-nowrap px-3 py-3.5 text-[12px] text-[#1B2559]">
-                                        {{ $training['category'] }}
-                                    </td>
-                                    <td class="whitespace-nowrap px-3 py-3.5 text-[12px] text-[#1B2559]">
-                                        {{ $training['date'] }}
-                                    </td>
+                                    <td class="px-3 py-3 text-[13px] text-[#1B2559]">{{ $training['role'] }}</td>
+                                    <td class="px-3 py-3 text-[13px] text-[#1B2559]">{{ $training['category'] }}</td>
+                                    <td class="whitespace-nowrap px-3 py-3 text-[13px] text-[#1B2559]">{{ $training['date'] }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="px-3 py-6 text-center text-[11px] text-slate-500">
+                                    <td colspan="6" class="px-4 py-8 text-center text-[13px] text-slate-500">
                                         No upcoming trainings.
                                     </td>
                                 </tr>
                             @endforelse
 
                             <tr data-upcoming-empty class="hidden">
-                                <td colspan="6" class="px-3 py-6 text-center text-[11px] text-slate-500">
+                                <td colspan="6" class="px-4 py-8 text-center text-[13px] text-slate-500">
                                     No upcoming trainings found.
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-            </section>
+            </div>
         </div>
     </div>
 @endsection
@@ -1011,7 +1012,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const pendingModal = document.getElementById('pendingAccountsModal');
-            const pendingModalPanel = pendingModal?.querySelector('section');
+            const pendingModalPanel = pendingModal?.querySelector('[data-modal-panel]');
             const pendingModalClose = document.getElementById('pendingAccountsClose');
             const pendingAccountsTrigger = document.querySelector('[data-pending-accounts-open]');
             let pendingModalOpener = null;
@@ -1031,6 +1032,7 @@
                 if (!pendingModal) return;
 
                 pendingModal.classList.add('hidden');
+                pendingModal.classList.remove('flex');
                 pendingModal.setAttribute('aria-hidden', 'true');
                 pendingAccountsTrigger?.setAttribute('aria-expanded', 'false');
                 unlockBodyScroll();
@@ -1047,6 +1049,7 @@
 
                 pendingModalOpener = pendingAccountsTrigger;
                 pendingModal.classList.remove('hidden');
+                pendingModal.classList.add('flex');
                 pendingModal.setAttribute('aria-hidden', 'false');
                 pendingAccountsTrigger.setAttribute('aria-expanded', 'true');
                 lockBodyScroll();
@@ -1096,7 +1099,7 @@
             });
 
             const upcomingModal = document.getElementById('upcomingTrainingsModal');
-            const upcomingModalPanel = upcomingModal?.querySelector('section');
+            const upcomingModalPanel = upcomingModal?.querySelector('[data-modal-panel]');
             const upcomingModalClose = upcomingModal?.querySelector('[data-upcoming-close]');
             const upcomingTrainingsTrigger = document.querySelector('[data-upcoming-trainings-open]');
             let upcomingModalOpener = null;
@@ -1105,6 +1108,7 @@
                 if (!upcomingModal) return;
 
                 upcomingModal.classList.add('hidden');
+                upcomingModal.classList.remove('flex');
                 upcomingModal.setAttribute('aria-hidden', 'true');
                 upcomingTrainingsTrigger?.setAttribute('aria-expanded', 'false');
                 unlockBodyScroll();
@@ -1121,6 +1125,7 @@
 
                 upcomingModalOpener = upcomingTrainingsTrigger;
                 upcomingModal.classList.remove('hidden');
+                upcomingModal.classList.add('flex');
                 upcomingModal.setAttribute('aria-hidden', 'false');
                 upcomingTrainingsTrigger.setAttribute('aria-expanded', 'true');
                 lockBodyScroll();

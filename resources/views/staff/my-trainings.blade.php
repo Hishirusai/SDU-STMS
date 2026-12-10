@@ -313,7 +313,24 @@
 
                     <tbody>
                         @forelse ($trainings as $training)
-                            <tr data-training-preview-row class="border-t border-slate-100 transition-colors odd:bg-white even:bg-slate-50/40 hover:bg-[#F4F7FF]">
+                            <tr
+                                data-training-preview-row
+                                data-title="{{ $training['title'] }}"
+                                data-date="{{ $training['date'] }}"
+                                data-start="{{ $training['start_date'] }}"
+                                data-end="{{ $training['end_date'] }}"
+                                data-role="{{ $training['role'] }}"
+                                data-type="{{ $training['type'] }}"
+                                data-category="{{ $training['category'] }}"
+                                data-venue="{{ $training['venue'] }}"
+                                data-nature="{{ $training['nature'] }}"
+                                data-scope="{{ $training['scope'] }}"
+                                data-status="{{ $training['status'] }}"
+                                data-description="{{ $training['description'] }}"
+                                data-created="{{ $training['record_created'] }}"
+                                data-files="{{ $training['files_summary'] }}"
+                                class="border-t border-slate-100 transition-colors odd:bg-white even:bg-slate-50/40 hover:bg-[#F4F7FF]"
+                            >
                                 <td class="break-words px-3 py-3 align-middle text-[13px] font-semibold leading-[18px] text-[#1B2559]">{{ $training['title'] }}</td>
                                 <td class="break-words px-3 py-3 align-middle text-[12px] leading-[18px] text-slate-600">{{ $training['date'] }}</td>
                                 <td class="break-words px-3 py-3 align-middle text-[12px] leading-[18px] text-slate-600">{{ $training['role'] }}</td>

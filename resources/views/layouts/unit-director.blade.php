@@ -27,46 +27,9 @@
 
         /* The shared type scale lives in resources/css/app.css. */
 
-        /* Shared modal feedback (matches the staff event modals). */
-        .modal-panel {
-            transition: box-shadow 200ms ease, border-color 200ms ease;
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-            .modal-panel:hover {
-                border-color: #2A35A8;
-                box-shadow: 0 30px 64px -18px rgba(0, 0, 0, 0.55);
-            }
-        }
-
-        .event-modal-close {
-            transform-origin: center;
-            transition: color 180ms ease, transform 180ms ease;
-        }
-
-        .event-modal-close:hover {
-            color: #1A237E;
-            transform: scale(1.15);
-        }
-
-        .event-modal-close:active {
-            transform: scale(0.92);
-        }
-
+        /* Shared modal close icon (no hover animation). */
         .event-modal-close svg {
             stroke-width: 3;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .modal-panel,
-            .event-modal-close {
-                transition: none;
-            }
-
-            .event-modal-close:hover,
-            .event-modal-close:active {
-                transform: none;
-            }
         }
     </style>
 
