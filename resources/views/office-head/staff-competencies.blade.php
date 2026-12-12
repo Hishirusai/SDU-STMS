@@ -349,94 +349,6 @@
     <script type="application/json" id="competencyOptionsData">{!! json_encode($allCompetencies, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <script type="application/json" id="staffProfileData">{!! json_encode($staffProfiles, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 
-    <!-- Assign competency modal -->
-    <div
-        id="assignCompetencyModal"
-        class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/60 p-4 sm:p-6"
-        aria-hidden="true"
-    >
-        <div class="flex min-h-full items-center justify-center">
-            <div
-                class="modal-panel w-full max-w-[600px] rounded-xl border-[4px] border-[#1A237E] bg-white shadow-2xl focus:outline-none"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="assign-competency-title"
-                tabindex="-1"
-            >
-                <div class="p-6">
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="min-w-0">
-                            <h2 id="assign-competency-title" class="text-[24px] font-bold leading-tight text-black">
-                                Assign Competencies
-                            </h2>
-                            <p id="assignCompetencySubtitle" class="mt-1 text-[11px] leading-snug text-slate-500">
-                                Select additional competencies for this staff member.
-                            </p>
-                        </div>
-
-                        <button
-                            type="button"
-                            data-assign-close
-                            class="event-modal-close flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center
-                                   text-[#1B2559] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A237E]/40"
-                            aria-label="Close assign competencies"
-                        >
-                            <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
-                        </button>
-                    </div>
-
-                    <div class="mt-4 rounded-lg border border-slate-200 bg-[#F8FAFC] p-3">
-                        <p class="text-[11px] font-bold text-[#1B2559]">Current competencies</p>
-                        <div id="assignCurrentSkills" class="mt-1.5 flex flex-wrap gap-1.5"></div>
-                    </div>
-
-                    <div class="mt-4">
-                        <div class="flex items-center justify-between gap-3">
-                            <p class="text-[11px] font-bold text-[#1B2559]">Add competencies</p>
-                            <span id="assignSelectedSkillsCount" class="text-[10px] font-semibold text-slate-500">0 selected</span>
-                        </div>
-
-                        <div
-                            id="assignSkillOptions"
-                            class="competency-scroll mt-1.5 grid max-h-[220px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2"
-                        ></div>
-                    </div>
-
-                    <p class="mt-3 text-[10px] leading-snug text-slate-500">
-                        Frontend preview — assignments are not saved to the database yet.
-                    </p>
-
-                    <div class="mt-5 flex justify-end gap-3">
-                        <button
-                            type="button"
-                            data-assign-close
-                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#EF4444] px-5
-                                   text-[13px] font-bold text-white shadow-sm transition hover:bg-[#DC2626]
-                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]/40"
-                        >
-                            <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
-                            Cancel
-                        </button>
-
-                        <button
-                            type="button"
-                            id="assignSaveButton"
-                            disabled
-                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#10B981] px-5
-                                   text-[13px] font-bold text-white shadow-sm transition hover:bg-[#059669]
-                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/40
-                                   disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500
-                                   disabled:shadow-none disabled:hover:bg-slate-300"
-                        >
-                            <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
-                            Save Assignments
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Staff profile modal -->
     <div
         id="staffProfileModal"
@@ -870,61 +782,11 @@
                 activeRows = [];
             };
 
-            function openAssignModal(targetRows, trigger) {
-                if (!modal || targetRows.length === 0) return;
-
-                activeRows = targetRows;
-                activeTrigger = trigger || document.activeElement;
-
-                const commonSkills = targetRows.reduce((common, row) => {
-                    const skills = getSkills(row);
-                    return common.filter((skill) => skills.includes(skill));
-                }, getSkills(targetRows[0]));
-
-                if (modalTitle) {
-                    modalTitle.textContent = targetRows.length === 1
-                        ? `Assign competency to ${targetRows[0].dataset.name}`
-                        : `Assign competencies to ${targetRows.length} staff`;
-                }
-
-                if (modalSubtitle) {
-                    modalSubtitle.textContent = targetRows.length === 1
-                        ? 'Select additional competencies for this staff member.'
-                        : 'Selected competencies will be added to every selected staff member.';
-                }
-
-                if (currentSkillsWrap) {
-                    currentSkillsWrap.innerHTML = commonSkills.length
-                        ? commonSkills.map(badge).join('')
-                        : '<p class="text-[10px] text-slate-500">No common competencies yet.</p>';
-                }
-
-                if (optionsWrap) {
-                    optionsWrap.innerHTML = competencyOptions.map((skill) => {
-                        const assigned = commonSkills.includes(skill);
-
-                        return `
-                            <label class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2
-                                          text-[11px] font-semibold text-[#1B2559] transition
-                                          has-[:checked]:border-[#1A237E] has-[:checked]:bg-[#EEF2FF]
-                                          ${assigned ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:bg-[#F8FAFF]'}">
-                                <input
-                                    type="checkbox"
-                                    value="${escapeHtml(skill)}"
-                                    class="h-4 w-4 rounded border-slate-300 text-[#1A237E] focus:ring-2 focus:ring-[#1A237E]/40"
-                                    ${assigned ? 'checked disabled' : ''}
-                                >
-                                <span>${escapeHtml(skill)}</span>
-                                ${assigned ? '<span class="ml-auto text-[9px] font-bold uppercase tracking-wide text-slate-400">Assigned</span>' : ''}
-                            </label>`;
-                    }).join('');
-                }
-
-                syncAssignSelection();
-                lockScroll();
-                modal.classList.remove('hidden');
-                modal.setAttribute('aria-hidden', 'false');
-                modalPanel?.focus({ preventScroll: true });
+            function openAssignModal(targetRows) {
+                const url = new URL(@json(route('office-head.trainings')));
+                url.searchParams.set('tab', 'assigned-to-staff');
+                targetRows.forEach((row) => url.searchParams.append('staff', row.dataset.name));
+                window.location.href = url.toString();
             }
 
             selectAll?.addEventListener('change', () => {
