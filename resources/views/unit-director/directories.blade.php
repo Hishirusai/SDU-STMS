@@ -210,14 +210,14 @@
                 </div>
 
                 <div class="no-print flex flex-wrap items-center gap-2">
-                    <div class="relative">
+                   <div class="relative w-[220px] max-w-full shrink-0">
                         <label for="directoryAcademicYear" class="sr-only">Academic year</label>
 
                         <select
                             id="directoryAcademicYear"
-                            class="h-9 w-[185px] max-w-full appearance-none rounded-lg border border-[#1A237E] bg-white
-                                   pl-3 pr-8 text-[11px] font-bold text-[#1B2559] shadow-sm transition
-                                   focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
+                            class="block h-9 w-full appearance-none rounded-lg border border-[#1A237E] bg-white
+                                pl-3 pr-8 text-[11px] font-bold text-[#1B2559] shadow-sm
+                                focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
                         >
                             @foreach ($academicYears as $year)
                                 <option value="{{ $year }}" @selected($loop->first)>
@@ -228,7 +228,8 @@
 
                         <i
                             data-lucide="chevron-down"
-                            class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#1B2559]"
+                            class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5
+                                -translate-y-1/2 text-[#1B2559]"
                         ></i>
                     </div>
 
@@ -523,9 +524,9 @@
                     <button
                         type="button"
                         id="staffDetailAssign"
-                        class="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 sm:flex-none rounded-lg bg-[#4318FF] px-3.5 text-[11px]
-                               font-bold text-white shadow-sm transition hover:bg-[#3510D6] focus:outline-none
-                               focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
+                        class="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 sm:flex-none rounded-lg bg-[#10B981] px-3.5 text-[11px]
+                               font-bold text-white shadow-sm transition hover:bg-[#059669] focus:outline-none
+                               focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
                     >
                         <i data-lucide="calendar-plus" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
                         <span class="truncate">Assign Training</span>
@@ -536,9 +537,9 @@
                         id="staffDetailExport"
                         aria-haspopup="dialog"
                         aria-controls="staffExportModal"
-                        class="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 sm:flex-none rounded-lg bg-[#10B981] px-3.5 text-[11px]
-                               font-bold text-white shadow-sm transition hover:bg-[#059669] focus:outline-none
-                               focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
+                        class="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 sm:flex-none rounded-lg bg-[#64748B] px-3.5 text-[11px]
+                               font-bold text-white shadow-sm transition hover:bg-[#475569] focus:outline-none
+                               focus-visible:ring-2 focus-visible:ring-[#64748B]/40"
                     >
                         <i data-lucide="printer" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
                         <span class="truncate">Print / Export<span class="hidden sm:inline"> Staff Info</span></span>
@@ -586,9 +587,10 @@
                     <button
                         type="button"
                         id="eventDetailClear"
-                        class="no-print hidden inline-flex h-7 items-center rounded-md px-2 text-[10px] font-bold text-[#4318FF]
+                        class="no-print hidden inline-flex h-7 items-center gap-1 rounded-md px-2 text-[10px] font-bold text-[#4318FF]
                                transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
                     >
+                        <i data-lucide="x" class="h-3 w-3 shrink-0" aria-hidden="true"></i>
                         Clear selection
                     </button>
                 </div>
@@ -777,10 +779,11 @@
                         <button
                             type="button"
                             data-modal-close
-                            class="inline-flex h-9 items-center justify-center rounded-md border border-slate-300 bg-white px-4
+                            class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-4
                                    text-[11px] font-bold text-slate-700 transition hover:bg-slate-50 focus:outline-none
                                    focus-visible:ring-2 focus-visible:ring-slate-400/40"
                         >
+                            <i data-lucide="x" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></i>
                             Cancel
                         </button>
 
@@ -857,10 +860,11 @@
                     <button
                         type="button"
                         data-modal-close
-                        class="flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-4
+                        class="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4
                                text-[11px] font-bold text-slate-700 transition hover:bg-slate-50 focus:outline-none
                                focus-visible:ring-2 focus-visible:ring-slate-400/40"
                     >
+                        <i data-lucide="x" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></i>
                         Cancel
                     </button>
                 </div>
@@ -924,10 +928,11 @@
                     <button
                         type="button"
                         data-modal-close
-                        class="flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-4
+                        class="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4
                                text-[11px] font-bold text-slate-700 transition hover:bg-slate-50 focus:outline-none
                                focus-visible:ring-2 focus-visible:ring-slate-400/40"
                     >
+                        <i data-lucide="x" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></i>
                         Cancel
                     </button>
                 </div>
@@ -1497,46 +1502,28 @@
             });
 
             // ----- Assign training -----
-            const assignForm = document.getElementById('assignTrainingForm');
-            const assignStaff = document.getElementById('assignTrainingStaff');
-            const assignDate = document.getElementById('assignTrainingDate');
+            const assignmentBoardUrl = @json(route('unit-director.training-assignments'));
 
-            let assignSelection = null;
+            const goToAssignmentBoard = (officeCode, name) => {
+                if (!officeCode) return;
 
-            const openAssign = (officeCode, name, trigger) => {
-                const match = findStaff(officeCode, name);
-                if (!match || !assignModal) return;
+                const params = new URLSearchParams({ office: officeCode });
 
-                assignSelection = { officeCode: match.office.code, name: match.member.name };
-                assignStaff.textContent = `${match.member.name} • ${match.office.code} Office`;
-
-                if (assignDate && !assignDate.value) {
-                    assignDate.value = new Date().toISOString().slice(0, 10);
+                if (name) {
+                    params.set('staff', name);
                 }
 
-                assignModal.open(trigger);
+                window.location.href = `${assignmentBoardUrl}?${params.toString()}`;
             };
 
             document.querySelectorAll('[data-assign-training]').forEach((button) => {
                 button.addEventListener('click', () => {
-                    openAssign(button.dataset.office, button.dataset.name, button);
+                    goToAssignmentBoard(button.dataset.office, button.dataset.name);
                 });
             });
 
             sd.assign.addEventListener('click', () => {
-                if (detail) openAssign(detail.officeCode, detail.name, sd.assign);
-            });
-
-            assignForm?.addEventListener('submit', (event) => {
-                event.preventDefault();
-
-                const name = assignSelection?.name || 'staff member';
-                assignModal?.close();
-                showToast(`Training assigned to ${name}.`);
-
-                if (assignDate) {
-                    assignDate.value = '';
-                }
+                if (detail) goToAssignmentBoard(detail.officeCode, detail.name);
             });
 
             // ----- Print / Export (office directory) -----

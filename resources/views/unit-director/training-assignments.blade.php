@@ -594,6 +594,53 @@
         </div>
     </div>
 
+    <div id="assignmentDeleteModal" class="fixed inset-0 z-[60] hidden overflow-y-auto bg-black/60 p-4 sm:p-6" aria-hidden="true">
+        <div class="flex min-h-full items-center justify-center">
+            <section class="relative w-full max-w-[430px] rounded-xl border-[4px] border-[#1A237E] bg-white p-6 text-left shadow-2xl sm:p-7" role="dialog" aria-modal="true" aria-labelledby="assignmentDeleteTitle" aria-describedby="assignmentDeleteDescription assignmentDeleteHint" tabindex="-1">
+                <button
+                    type="button"
+                    data-close-assignment-delete
+                    class="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-md text-[#1B2559] transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A237E]/30"
+                    aria-label="Close move to recycle bin dialog"
+                >
+                    <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
+                </button>
+
+                <h2 id="assignmentDeleteTitle" class="pr-10 text-[22px] font-bold leading-tight text-[#1B2559]">
+                    Move to Recycle Bin
+                </h2>
+
+                <p id="assignmentDeleteDescription" class="mt-4 text-[14px] leading-relaxed text-[#1B2559]">
+                    This assignment will be moved to the Recycle Bin.
+                </p>
+                <p id="assignmentDeleteHint" class="mt-3 text-[13px] leading-relaxed text-slate-500">
+                    This assignment will be moved to the Recycle Bin (Reports). You can restore it within 30 days, or remove it permanently from there.
+                </p>
+
+                <div class="mt-6 flex flex-wrap justify-end gap-3">
+                    <button
+                        type="button"
+                        data-close-assignment-delete
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#4C1DFF] px-4 text-[13px] font-bold text-white shadow-sm
+                               transition hover:bg-[#3D14D6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4C1DFF]/40"
+                    >
+                        <i data-lucide="x" class="h-4 w-4" aria-hidden="true"></i>
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        id="assignmentDeleteConfirm"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#F2545B] px-4 text-[13px] font-bold text-white shadow-sm
+                               transition hover:bg-[#DE3F46] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F2545B]/40"
+                    >
+                        <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
+                        Move to Recycle Bin
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+
     <div id="assignmentToast" class="pointer-events-none fixed bottom-5 right-5 z-[60] hidden max-w-sm items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-[12px] font-semibold text-[#1B2559] shadow-xl" role="status" aria-live="polite">
         <i data-lucide="circle-check" class="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"></i>
         <span id="assignmentToastText"></span>
@@ -621,6 +668,8 @@
             const assignmentDateFrom = document.getElementById('assignmentDateFrom');
             const assignmentDateTo = document.getElementById('assignmentDateTo');
             const detailsModal = document.getElementById('assignmentDetailsModal');
+            const deleteModal = document.getElementById('assignmentDeleteModal');
+            const deleteDescription = document.getElementById('assignmentDeleteDescription');
             const exportToggle = document.getElementById('assignmentExportToggle');
             const exportMenu = document.getElementById('assignmentExportMenu');
             const toast = document.getElementById('assignmentToast');
@@ -630,6 +679,7 @@
             const assignmentStaffRoles = new Map();
             const assignmentRoleOptions = ['Participant', 'Facilitator', 'Speaker', 'Organizer', 'Host/Emcee', 'Documenter'];
             let toastTimer;
+            let pendingDeleteAssignment = null;
 
             const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
                 '&': '&amp;',
@@ -853,10 +903,38 @@
             const closeModal = (modal) => {
                 modal.classList.add('hidden');
                 modal.setAttribute('aria-hidden', 'true');
-                if (detailsModal.classList.contains('hidden')) {
+                if (detailsModal.classList.contains('hidden') && deleteModal.classList.contains('hidden')) {
                     document.body.classList.remove('scroll-locked');
                 }
             };
+
+            const openDeleteModal = (assignment) => {
+                pendingDeleteAssignment = assignment;
+                deleteDescription.textContent = `Move "${assignment.title}" off the Assignment Board into the Recycle Bin?`;
+                openModal(deleteModal);
+            };
+
+            document.querySelectorAll('[data-close-assignment-delete]').forEach((button) => {
+                button.addEventListener('click', () => closeModal(deleteModal));
+            });
+
+            document.getElementById('assignmentDeleteConfirm').addEventListener('click', () => {
+                if (!pendingDeleteAssignment) {
+                    closeModal(deleteModal);
+                    return;
+                }
+
+                const index = assignments.indexOf(pendingDeleteAssignment);
+
+                if (index !== -1) {
+                    assignments.splice(index, 1);
+                }
+
+                pendingDeleteAssignment = null;
+                closeModal(deleteModal);
+                render();
+                showToast('Assignment moved to the Recycle Bin.');
+            });
 
             document.getElementById('newAssignmentOpen').addEventListener('click', openAssignmentForm);
             document.getElementById('assignmentFormCancel').addEventListener('click', () => closeAssignmentForm());
@@ -868,8 +946,13 @@
                 if (event.target === detailsModal) closeModal(detailsModal);
             });
 
+            deleteModal.addEventListener('click', (event) => {
+                if (event.target === deleteModal) closeModal(deleteModal);
+            });
+
             document.addEventListener('keydown', (event) => {
                 if (event.key === 'Escape') {
+                    if (!deleteModal.classList.contains('hidden')) closeModal(deleteModal);
                     if (!detailsModal.classList.contains('hidden')) closeModal(detailsModal);
                     exportMenu.classList.add('hidden');
                     exportToggle.setAttribute('aria-expanded', 'false');
@@ -1095,12 +1178,9 @@
 
                 if (deleteButton) {
                     const assignment = assignments.find((item) => item.id === deleteButton.dataset.assignmentDelete);
-                    const offices = assignment?.offices || [assignment?.office];
-                    if (!assignment || !window.confirm(`Delete "${assignment.title}" for ${offices.join(', ')}?`)) return;
+                    if (!assignment) return;
 
-                    assignments.splice(assignments.indexOf(assignment), 1);
-                    render();
-                    showToast('Assignment deleted.');
+                    openDeleteModal(assignment);
                 }
             });
 
@@ -1109,6 +1189,28 @@
             renderOfficeOptions();
             renderStaffOptions();
             render();
+
+            /* Prefill from Directories "Assign Training" links. */
+            const params = new URLSearchParams(window.location.search);
+            const prefillOffice = params.get('office');
+            const prefillStaff = params.get('staff');
+
+            if (prefillOffice || prefillStaff) {
+                openAssignmentForm();
+
+                if (prefillOffice) {
+                    const officeButton = assignmentOfficeOptions.querySelector(`[data-assignment-office="${prefillOffice}"]`);
+                    officeButton?.click();
+
+                    if (prefillStaff) {
+                        const staffButton = [...assignmentStaffList.querySelectorAll('[data-toggle-assignment-staff]')]
+                            .find((button) => button.dataset.office === prefillOffice && button.dataset.staffName === prefillStaff);
+                        staffButton?.click();
+                    }
+                }
+
+                history.replaceState({}, '', window.location.pathname);
+            }
         })();
     </script>
 @endsection

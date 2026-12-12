@@ -34,7 +34,7 @@
                     class="mx-auto mb-1 w-[130px]"
                 >
 
-                <h1 class="mb-1 text-[1.35rem] font-extrabold text-black">
+                <h1 class="mb-1 whitespace-nowrap text-[0.95rem] font-black text-black sm:text-[1.35rem]">
                     SOCIAL DEVELOPMENT UNIT
                 </h1>
 
@@ -189,8 +189,8 @@
                 <!-- Sign Up Button -->
                 <button
                     type="submit"
-                    class="mt-2 w-full rounded-md bg-[#1A237E]
-                           py-2.5 text-[0.95rem] font-bold text-white
+                    class="mt-2 w-full rounded-lg bg-[#1A237E]
+                           py-[14px] text-base font-bold text-white
                            transition hover:bg-[#12185a]
                            focus:outline-none focus:ring-2 focus:ring-[#1A237E]/40
                            focus:ring-offset-2">

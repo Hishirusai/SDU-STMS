@@ -46,6 +46,14 @@
         ]];
         $trainingPreview = $trainings[0] ?? null;
         $trainingRoles = ['Participant', 'Facilitator', 'Organizer', 'Speaker', 'Host/Emcee', 'Documenter'];
+        $trainingCategories = [
+            'Peace Education & Advocacy',
+            'Cultural Heritage & Arts',
+            'Leadership & Governance',
+            'Project Management',
+            'Environmental Stewardship',
+            'Other',
+        ];
         $trainingCompetencies = [
             'Community Facilitation',
             'Digital Records Handling',
@@ -62,7 +70,7 @@
     @endphp
 
     <!-- Header -->
-    <header class="no-print sticky top-0 z-20 bg-[#F4F7FE] pb-3">
+    <header class="no-print z-20 bg-[#F4F7FE] pb-3 lg:sticky lg:top-0">
         <div class="flex flex-wrap items-start justify-between gap-4 px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
 
             <div class="flex min-w-0 flex-1 items-start gap-3 pr-14 sm:pr-0">
@@ -358,6 +366,7 @@
 
                                         <button
                                             type="button"
+                                            data-edit-training
                                             class="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#3B82F6] px-2.5 py-2
                                                    text-[11px] font-bold leading-none text-white shadow-sm transition hover:bg-[#2563EB]
                                                    focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/40"
@@ -599,6 +608,9 @@
                                focus:border-[#4318FF] focus:outline-none focus:ring-4 focus:ring-[#4318FF]/10"
                     >
                         <option value="">Select category</option>
+                        @foreach ($trainingCategories as $category)
+                            <option value="{{ $category }}">{{ $category }}</option>
+                        @endforeach
                     </select>
                 </div>
 
@@ -918,6 +930,21 @@
             </div>
         </div>
     </div>
+
+    <!-- Frontend-only feedback toast -->
+    <div
+        id="trainingToast"
+        role="status"
+        aria-live="polite"
+        class="pointer-events-none fixed bottom-4 right-4 z-[60] hidden max-w-[360px]"
+    >
+        <div class="flex items-start gap-2.5 rounded-xl border border-[#10B981]/40 bg-white px-4 py-3 shadow-lg">
+            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ECFDF5] text-[#10B981]">
+                <i data-lucide="check" class="h-4 w-4" aria-hidden="true"></i>
+            </span>
+            <p id="trainingToastText" class="text-[12px] font-semibold leading-snug text-[#1B2559]"></p>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
@@ -1022,14 +1049,170 @@
                 document.querySelectorAll('[data-modal][aria-hidden="false"]').forEach(closeModal);
             });
 
-            // Prototype only: no backend yet, so reset and close on save.
-            // Remove this handler when the form posts to a real route.
-            const trainingForm = document.getElementById('trainingForm');
+            /* ------------------------------------------------------------
+               Toast feedback (frontend only).
+            ------------------------------------------------------------ */
+            const toast = document.getElementById('trainingToast');
+            const toastText = document.getElementById('trainingToastText');
+            let toastTimer = null;
 
+            const showToast = (message) => {
+                if (!toast || !toastText) {
+                    return;
+                }
+
+                toastText.textContent = message;
+                toast.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.add('hidden'), 3600);
+            };
+
+            /* ------------------------------------------------------------
+               Edit training: prefill the add form and update the row in place.
+            ------------------------------------------------------------ */
+            const trainingForm = document.getElementById('trainingForm');
+            const modalTitle = document.getElementById('modalTitle');
+            let editingRow = null;
+
+            const toInputDate = (value) => {
+                if (!value) return '';
+
+                const parsed = new Date(value);
+
+                if (Number.isNaN(parsed.getTime())) return '';
+
+                const year = parsed.getFullYear();
+                const month = String(parsed.getMonth() + 1).padStart(2, '0');
+                const day = String(parsed.getDate()).padStart(2, '0');
+
+                return `${year}-${month}-${day}`;
+            };
+
+            const formatDisplayDate = (value) => {
+                if (!value) return '';
+
+                const parsed = new Date(`${value}T00:00:00`);
+
+                return Number.isNaN(parsed.getTime())
+                    ? value
+                    : parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            };
+
+            const setFormValue = (id, value) => {
+                const field = document.getElementById(id);
+
+                if (field) field.value = value ?? '';
+            };
+
+            const resetTrainingForm = () => {
+                editingRow = null;
+                trainingForm?.reset();
+                if (modalTitle) modalTitle.textContent = 'Add New Training';
+            };
+
+            document.querySelectorAll('[data-edit-training]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    const row = button.closest('[data-training-preview-row]');
+
+                    if (!row || !trainingForm) return;
+
+                    editingRow = row;
+
+                    setFormValue('trainingName', row.dataset.title);
+                    setFormValue('trainingVenue', row.dataset.venue);
+                    setFormValue('trainingStartDate', toInputDate(row.dataset.start));
+                    setFormValue('trainingEndDate', toInputDate(row.dataset.end));
+                    setFormValue('trainingNature', row.dataset.nature);
+                    setFormValue('trainingScope', row.dataset.scope);
+                    setFormValue('trainingCategory', row.dataset.category);
+                    setFormValue('trainingRecordType', row.dataset.type);
+                    setFormValue('trainingDescription', row.dataset.description);
+
+                    const roles = String(row.dataset.role || '')
+                        .split(',')
+                        .map((role) => role.trim())
+                        .filter(Boolean);
+
+                    trainingForm.querySelectorAll('input[name="roles[]"]').forEach((input) => {
+                        input.checked = roles.includes(input.value);
+                    });
+
+                    if (modalTitle) modalTitle.textContent = 'Edit Training';
+
+                    openModal('addTrainingModal', button);
+                });
+            });
+
+            document.querySelectorAll('[data-modal-open="addTrainingModal"]').forEach((button) => {
+                button.addEventListener('click', resetTrainingForm);
+            });
+
+            /* ------------------------------------------------------------
+               Add / edit submit (frontend only).
+            ------------------------------------------------------------ */
             trainingForm?.addEventListener('submit', (event) => {
                 event.preventDefault();
-                trainingForm.reset();
+
+                if (editingRow) {
+                    const start = document.getElementById('trainingStartDate')?.value ?? '';
+                    const end = document.getElementById('trainingEndDate')?.value ?? '';
+                    const startDisplay = formatDisplayDate(start) || start;
+                    const endDisplay = formatDisplayDate(end) || end;
+
+                    const title = document.getElementById('trainingName')?.value.trim() ?? '';
+                    const venue = document.getElementById('trainingVenue')?.value.trim() ?? '';
+                    const nature = document.getElementById('trainingNature')?.value ?? '';
+                    const scope = document.getElementById('trainingScope')?.value ?? '';
+                    const category = document.getElementById('trainingCategory')?.value ?? '';
+                    const type = document.getElementById('trainingRecordType')?.value ?? '';
+                    const description = document.getElementById('trainingDescription')?.value.trim() ?? '';
+                    const dateText = startDisplay && endDisplay && startDisplay !== endDisplay
+                        ? `${startDisplay} - ${endDisplay}`
+                        : (startDisplay || endDisplay || '');
+                    const roleText = [...trainingForm.querySelectorAll('input[name="roles[]"]:checked')]
+                        .map((input) => input.value)
+                        .join(', ');
+
+                    const cells = editingRow.querySelectorAll('td');
+                    const setCell = (index, value) => {
+                        if (cells[index]) cells[index].textContent = value;
+                    };
+
+                    setCell(0, title);
+                    setCell(1, dateText);
+                    setCell(2, roleText);
+                    setCell(3, type);
+                    setCell(4, category);
+                    setCell(5, venue);
+
+                    Object.assign(editingRow.dataset, {
+                        title,
+                        date: dateText,
+                        start: startDisplay,
+                        end: endDisplay,
+                        role: roleText,
+                        type,
+                        category,
+                        venue,
+                        nature,
+                        scope,
+                        description,
+                    });
+
+                    resetTrainingForm();
+                    closeModal(document.getElementById('addTrainingModal'));
+
+                    if (typeof applyFilters === 'function') {
+                        applyFilters();
+                    }
+
+                    showToast('Training record updated.');
+                    return;
+                }
+
+                resetTrainingForm();
                 closeModal(document.getElementById('addTrainingModal'));
+                showToast('Training saved to your records.');
             });
 
             document.getElementById('confirmDeleteTrainingButton')?.addEventListener('click', () => {

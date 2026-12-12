@@ -34,7 +34,7 @@
                     class="mx-auto mb-1 w-[130px]"
                 >
 
-                <h1 class="mb-1 text-[1.35rem] font-extrabold text-black">
+                <h1 class="mb-1 whitespace-nowrap text-[0.95rem] font-black text-black sm:text-[1.35rem]">
                     SOCIAL DEVELOPMENT UNIT
                 </h1>
 

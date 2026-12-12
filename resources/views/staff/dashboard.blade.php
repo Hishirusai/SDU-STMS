@@ -65,6 +65,25 @@
             ['label' => 'Speaker', 'color' => '#8B5CF6'],
         ];
 
+        // Frontend preview data: one coverage row and one alert, matching the Office Head cards.
+        $coverage = [
+            ['name' => 'Environmental Stewardship', 'covered' => 1, 'total' => 1, 'color' => '#3B82F6'],
+        ];
+
+        foreach ($coverage as &$coverageRow) {
+            $coverageRow['percent'] = (int) round($coverageRow['covered'] / max(1, $coverageRow['total']) * 100);
+        }
+        unset($coverageRow);
+
+        $alerts = [
+            [
+                'level' => 'warning',
+                'icon' => 'book-open',
+                'title' => 'Training category gap',
+                'text' => 'Cultural Heritage & Arts has no completed training recorded for you this school year.',
+            ],
+        ];
+
         /*
         | Frontend-only event rows per role. Each entry supports:
         |   title    (required) event name
@@ -84,7 +103,7 @@
     @endphp
 
             <!-- Header -->
-            <header class="sticky top-0 z-20 bg-[#F4F7FE] pb-0">
+            <header class="z-20 bg-[#F4F7FE] pb-0 lg:sticky lg:top-0">
                 <div class="flex flex-wrap items-start justify-between gap-4 px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
 
                     <div class="flex w-full min-w-0 items-start gap-3 pr-14 sm:w-auto sm:flex-1 sm:pr-0">
@@ -110,7 +129,7 @@
 
                             <select
                                 id="academicYear"
-                                class="h-9 w-[185px] appearance-none rounded-lg border border-[#1A237E] bg-white
+                                class="h-9 w-auto min-w-[185px] max-w-full appearance-none rounded-lg border border-[#1A237E] bg-white
                                        pl-3 pr-8 text-[11px] font-bold text-[#1B2559] shadow-sm transition
                                        focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
                             >
@@ -305,32 +324,55 @@
                     </article>
 
                     <!-- Needs Attention -->
-                    <article class="flex flex-col rounded-xl border-[4px] border-[#1A237E] bg-white px-5 pb-4 pt-4 shadow-sm">
+                    <article class="flex flex-col rounded-xl border-[4px] border-[#1A237E] bg-white p-5 shadow-sm">
                         <h2 class="text-[18px] font-bold leading-tight text-[#1B2559]">
                             Needs Attention
                         </h2>
                         <p class="mt-1 text-xs leading-snug text-slate-500">
-                            Action items and reminders for you
+                            Items that need your follow-up.
                         </p>
 
-                        <div class="dashboard-scroll mt-4 max-h-[124px] flex-1 overflow-y-auto pr-1">
-                            <div class="space-y-2" aria-hidden="true">
-                                @for ($i = 0; $i < 3; $i++)
-                                    <div class="rounded border-l-4 border-[#3B82F6] bg-[#E0E7FF] px-3 py-2.5">
-                                        <div class="h-2.5 w-24 rounded bg-[#8FA2E8]"></div>
-                                        <div class="mt-2 h-2 w-44 rounded bg-[#B9C5EF]"></div>
-                                    </div>
-                                @endfor
-                        </div>
+                        {{-- Matches the Office Head card; staff alerts stay personal. --}}
+                        <div class="dashboard-scroll mt-4 min-h-[120px] flex-1 space-y-2 overflow-y-auto overscroll-contain pr-1" tabindex="0" role="region" aria-label="Needs attention alerts">
+                            @foreach ($alerts as $alert)
+                                @php $isDanger = $alert['level'] === 'danger'; @endphp
 
-                            <span class="sr-only">No items need attention.</span>
+                                <div
+                                    @class([
+                                        'flex w-full items-center gap-3 rounded-lg border-l-4 px-3 py-3 text-left',
+                                        'border-[#EF4444] bg-[#FEE2E2]' => $isDanger,
+                                        'border-[#F59E0B] bg-[#FEF3C7]' => ! $isDanger,
+                                    ])
+                                >
+                                    <span @class([
+                                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white',
+                                        'text-[#B91C1C]' => $isDanger,
+                                        'text-[#92400E]' => ! $isDanger,
+                                    ])>
+                                        <i data-lucide="{{ $alert['icon'] }}" class="h-4 w-4" aria-hidden="true"></i>
+                                    </span>
+
+                                    <span class="min-w-0 flex-1">
+                                        <span @class([
+                                            'block text-[12px] font-bold leading-tight',
+                                            'text-[#B91C1C]' => $isDanger,
+                                            'text-[#92400E]' => ! $isDanger,
+                                        ])>{{ $alert['title'] }}</span>
+                                        <span @class([
+                                            'mt-0.5 block text-[11px] leading-snug',
+                                            'text-[#7F1D1D]' => $isDanger,
+                                            'text-[#78350F]' => ! $isDanger,
+                                        ])>{{ $alert['text'] }}</span>
+                                    </span>
+                                </div>
+                            @endforeach
                         </div>
                     </article>
                 </section>
 
                 <!-- Training Category Coverage -->
                 <section class="mt-6" aria-labelledby="coverage-heading">
-                    <article class="rounded-xl border-[4px] border-[#1A237E] bg-white px-5 pb-5 pt-4 shadow-sm">
+                    <article class="rounded-xl border-[4px] border-[#1A237E] bg-white p-6 shadow-sm">
                         <h2 id="coverage-heading" class="text-[18px] font-bold leading-tight text-[#1B2559]">
                             Training Category Coverage
                         </h2>
@@ -338,30 +380,24 @@
                             Your competency areas and coverage.
                         </p>
 
-                        <div class="dashboard-scroll mt-4 max-h-[204px] overflow-y-auto pr-1">
-                             <div class="space-y-2" aria-hidden="true">
-                                <div class="rounded border-l-4 border-[#F59E0B] bg-[#FEF3C7] px-3 py-2.5">
-                                    <div class="h-2.5 w-40 rounded bg-[#E3B94F]"></div>
-                                    <div class="mt-2 h-2 w-20 rounded bg-[#EFD88F]"></div>
-                                </div>
+                        <div class="dashboard-scroll mt-4 max-h-[320px] space-y-2 overflow-y-auto pr-1">
+                            @foreach ($coverage as $row)
+                                <div class="rounded-lg border border-slate-100 border-l-4 border-l-[#1A237E] bg-[#FAFBFF] px-3 py-2.5">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <p class="text-[13px] font-bold text-[#1B2559]">{{ $row['name'] }}</p>
+                                        <p class="text-[12px] font-bold" style="color: {{ $row['color'] }}">
+                                            {{ $row['covered'] }}/{{ $row['total'] }} {{ $row['total'] === 1 ? 'training' : 'trainings' }} ({{ $row['percent'] }}%)
+                                        </p>
+                                    </div>
 
-                                <div class="rounded border-l-4 border-[#F59E0B] bg-[#FEF3C7] px-3 py-2.5">
-                                    <div class="h-2.5 w-36 rounded bg-[#E3B94F]"></div>
-                                    <div class="mt-2 h-2 w-24 rounded bg-[#EFD88F]"></div>
+                                    <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+                                        <div
+                                            class="h-full rounded-full"
+                                            style="width: {{ $row['percent'] }}%; background-color: {{ $row['color'] }}"
+                                        ></div>
+                                    </div>
                                 </div>
-
-                                <div class="rounded border-l-4 border-[#3B82F6] bg-[#E0E7FF] px-3 py-2.5">
-                                    <div class="h-2.5 w-48 rounded bg-[#8FA2E8]"></div>
-                                    <div class="mt-2 h-2 w-24 rounded bg-[#B9C5EF]"></div>
-                                </div>
-
-                                <div class="rounded border-l-4 border-[#F59E0B] bg-[#FEF3C7] px-3 py-2.5">
-                                    <div class="h-2.5 w-44 rounded bg-[#E3B94F]"></div>
-                                    <div class="mt-2 h-2 w-20 rounded bg-[#EFD88F]"></div>
-                                </div>
-                            </div>
-
-                            <span class="sr-only">No coverage data yet.</span>
+                            @endforeach
                         </div>
                     </article>
                 </section>

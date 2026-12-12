@@ -1,4 +1,4 @@
-@extends('layouts.office-head')
+﻿@extends('layouts.office-head')
 
 @php
     $officeCode = strtoupper((string) (auth()->user()?->office_code ?? 'ACCA'));
@@ -300,6 +300,41 @@
         'Documenter' => 'bg-slate-100 text-slate-700 ring-slate-200',
     ];
     $defaultChip = 'bg-slate-100 text-slate-700 ring-slate-200';
+
+    // Flatten each staff member's training history for the JS-rendered detail card.
+    $directoryData = [];
+    foreach ($staffDirectory as $staffIndex => $staff) {
+        $detail = $staffDetails[$staff['name']] ?? ['trainings' => []];
+
+        $events = collect($detail['trainings'] ?? [])
+            ->map(function ($training) use ($trainingDetails) {
+                $info = $trainingDetails[$training['title']] ?? [];
+                $date = $info['date'] ?? '';
+
+                return [
+                    'title' => $training['title'],
+                    'role' => $training['role'],
+                    'date' => $date,
+                    'dateLabel' => $date !== '' ? $date : '—',
+                    'month' => $date !== '' ? (int) date('n', strtotime($date)) : 0,
+                    'venue' => ($info['venue'] ?? '') !== '' ? $info['venue'] : '—',
+                    'category' => ($info['category'] ?? '') !== '' ? $info['category'] : '—',
+                    'nature' => ($info['nature'] ?? '') !== '' ? $info['nature'] : '—',
+                    'scope' => ($info['scope'] ?? '') !== '' ? $info['scope'] : '—',
+                    'certificates' => $info['certificates'] ?? [],
+                ];
+            })
+            ->sortByDesc(fn ($event) => strtotime($event['date']) ?: 0)
+            ->values()
+            ->all();
+
+        $directoryData[$staffIndex] = [
+            'name' => $staff['name'],
+            'role' => $staff['role'],
+            'office' => $officeCode,
+            'events' => $events,
+        ];
+    }
 @endphp
 
 @section('title', 'Directories | SDU-STMS')
@@ -531,437 +566,204 @@
 
         {{-- ============================ STAFF DETAIL VIEW ============================ --}}
         <div id="staffDetailView" class="hidden">
-            <div class="no-print mb-3">
-                <button
-                    type="button"
-                    id="backToDirectoryButton"
-                    class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#1A237E] bg-white
-                           px-3.5 text-[11px] font-bold text-[#1A237E] shadow-sm transition hover:bg-[#F4F7FE]
-                           focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A237E]/30"
-                >
-                    <i data-lucide="arrow-left" class="h-4 w-4" aria-hidden="true"></i>
-                    Back to Directory
-                </button>
-            </div>
+            <section
+                id="staffDetailCard"
+                class="mt-4 rounded-xl border-[4px] border-[#1A237E] bg-white p-4 shadow-sm focus:outline-none sm:p-6"
+                aria-labelledby="staffDetailName"
+                tabindex="-1"
+            >
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <span
+                            id="staffDetailInitials"
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1A237E] text-[15px] font-bold text-white"
+                            aria-hidden="true"
+                        ></span>
 
-            @foreach ($staffDirectory as $staffIndex => $staff)
-                @php
-                    $detail = $staffDetails[$staff['name']] ?? [
-                        'defaultEvent' => null,
-                        'roles' => [],
-                        'categories' => [],
-                        'trainings' => [],
-                    ];
+                        <div class="min-w-0">
+                            <h2 id="staffDetailName" class="truncate text-[22px] font-bold leading-tight text-[#1B2559]"></h2>
+                            <p id="staffDetailMeta" class="mt-0.5 text-[12px] text-slate-500"></p>
+                        </div>
+                    </div>
 
-                    $nameParts = array_values(array_filter(preg_split('/\s+/', trim($staff['name']))));
-                    $initials = strtoupper(
-                        mb_substr($nameParts[0] ?? '?', 0, 1)
-                        . (count($nameParts) > 1 ? mb_substr(end($nameParts), 0, 1) : '')
-                    );
-
-                    $stats = [
-                        ['key' => 'total', 'label' => 'Total trainings', 'value' => $staff['total'], 'primary' => true],
-                        ['key' => 'Facilitator', 'label' => 'Facilitated', 'value' => $staff['facilitated'], 'primary' => false],
-                        ['key' => 'Participant', 'label' => 'Participated', 'value' => $staff['participated'], 'primary' => false],
-                        ['key' => 'Organizer', 'label' => 'Organized', 'value' => $staff['organized'], 'primary' => false],
-                        ['key' => 'Speaker', 'label' => 'Speaker', 'value' => $staff['speaker'], 'primary' => false],
-                    ];
-
-                    // Newest first, with each training's full info attached.
-                    $trainings = collect($detail['trainings'])
-                        ->map(fn ($t) => $t + ['info' => $trainingDetails[$t['title']] ?? []])
-                        ->sortByDesc(fn ($t) => strtotime($t['info']['date'] ?? '') ?: 0)
-                        ->values();
-
-                    $roleCounts = $trainings->countBy('role');
-
-                    $breakdowns = [
-                        'roles' => [
-                            'tab' => 'By role',
-                            'hint' => 'How this person took part. Select an event to open it in Joined trainings.',
-                            'accent' => 'border-l-[#10B981]',
-                            'items' => collect($detail['roles'])->map(fn ($r) => ['name' => $r['role'], 'count' => $r['count'], 'events' => $r['events']])->all(),
-                        ],
-                        'categories' => [
-                            'tab' => 'By category',
-                            'hint' => 'The topics covered. Select an event to open it in Joined trainings.',
-                            'accent' => 'border-l-[#8B5CF6]',
-                            'items' => collect($detail['categories'])->map(fn ($c) => ['name' => $c['category'], 'count' => $c['count'], 'events' => $c['events']])->all(),
-                        ],
-                    ];
-
-                    $tabs = [
-                        ['key' => 'trainings', 'label' => 'Joined trainings', 'count' => $trainings->count()],
-                        ['key' => 'roles', 'label' => 'By role', 'count' => null],
-                        ['key' => 'categories', 'label' => 'By category', 'count' => null],
-                    ];
-                @endphp
-
-                <section
-                    data-staff-detail="{{ $staffIndex }}"
-                    class="hidden"
-                    aria-label="{{ $staff['name'] }} staff information"
-                >
-                    <article class="print-card rounded-xl border-[4px] border-[#1A237E] bg-white p-6 shadow-sm">
-                        {{-- Profile header --}}
-                        <div class="flex flex-wrap items-center justify-between gap-4">
-                            <div class="flex min-w-0 items-center gap-4">
-                                <div
-                                    class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#1A237E] text-[18px] font-bold text-white"
-                                    aria-hidden="true"
-                                >
-                                    {{ $initials }}
-                                </div>
-
-                                <div class="min-w-0">
-                                    <h2 class="text-[26px] font-bold leading-tight text-[#1B2559]">
-                                        {{ $staff['name'] }}
-                                    </h2>
-                                    <p class="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-slate-500">
-                                        <span class="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[10px] font-bold text-[#1A237E]">
-                                            {{ $staff['role'] }}
-                                        </span>
-                                        <span>{{ $officeCode }} Office</span>
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="no-print flex flex-wrap items-center gap-2">
-                                <div class="relative">
-                                    <label for="staffYear-{{ $staffIndex }}" class="sr-only">Period for {{ $staff['name'] }}</label>
-
-                                    <select
-                                        id="staffYear-{{ $staffIndex }}"
-                                        data-period-select
-                                        class="h-9 w-[210px] appearance-none rounded-lg border border-[#1A237E] bg-white
-                                               pl-3 pr-8 text-[11px] font-bold text-[#1B2559] shadow-sm transition
-                                               focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
-                                    >
-                                        <option value="full-year" selected>Full Year</option>
-                                        <option value="first">1st Semester (Aug - Dec)</option>
-                                        <option value="second">2nd Semester (Jan - May)</option>
-                                    </select>
-
-                                    <i
-                                        data-lucide="chevron-down"
-                                        class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#1B2559]"
-                                    ></i>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    data-print-staff-info
-                                    class="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3.5 text-[11px]
-                                           font-bold text-white shadow-sm transition hover:bg-[#059669] focus:outline-none
-                                           focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
-                                >
-                                    <i data-lucide="printer" class="h-4 w-4" aria-hidden="true"></i>
-                                    Print / Export Staff Info
-                                </button>
-                            </div>
+                    <div class="no-print flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                        <div class="relative w-full sm:w-auto">
+                            <label for="staffDetailPeriod" class="sr-only">Period</label>
+                            <select
+                                id="staffDetailPeriod"
+                                class="h-9 w-full appearance-none rounded-lg border border-[#1A237E] bg-white pl-3 pr-8
+                                       text-[11px] font-bold text-[#1B2559] shadow-sm transition sm:w-[190px]
+                                       focus:border-[#1A237E] focus:outline-none focus:ring-2 focus:ring-[#1A237E]/20"
+                            >
+                                <option value="FULL">Full Year</option>
+                                <option value="SEM1">1st Semester (Aug – Dec)</option>
+                                <option value="SEM2">2nd Semester (Jan – May)</option>
+                            </select>
+                            <i
+                                data-lucide="chevron-down"
+                                class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#1B2559]"
+                                aria-hidden="true"
+                            ></i>
                         </div>
 
-                        {{-- Summary stats --}}
-                        <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                            @foreach ($stats as $stat)
-                                <div
-                                    class="rounded-lg border px-4 py-3 {{ $stat['primary'] ? 'border-[#1A237E] bg-[#1A237E] text-white' : 'border-slate-200 bg-[#F8FAFF] text-[#1B2559]' }} {{ $loop->first ? 'col-span-2 sm:col-span-3 lg:col-span-1' : '' }}"
-                                >
-                                    <dt class="text-[11px] font-semibold {{ $stat['primary'] ? 'text-white/80' : 'text-slate-500' }}">
-                                        {{ $stat['label'] }}
-                                    </dt>
-                                    <dd data-stat="{{ $stat['key'] }}" data-primary="{{ $stat['primary'] ? 'true' : 'false' }}" class="mt-0.5 text-[24px] font-bold leading-none {{ (! $stat['primary'] && (int) $stat['value'] === 0) ? 'text-slate-400' : '' }}">
-                                        {{ $stat['value'] }}
-                                    </dd>
+                        <button
+                            type="button"
+                            id="staffDetailAssign"
+                            class="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#10B981]
+                                   px-3.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-[#059669] sm:flex-none
+                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/40"
+                        >
+                            <i data-lucide="calendar-plus" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                            <span class="truncate">Assign Training</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            id="staffDetailExport"
+                            class="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#64748B]
+                                   px-3.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-[#475569] sm:flex-none
+                                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[#64748B]/40"
+                        >
+                            <i data-lucide="printer" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                            <span class="truncate">Print / Export<span class="hidden sm:inline"> Staff Info</span></span>
+                        </button>
+
+                        <button
+                            type="button"
+                            id="staffDetailClose"
+                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white
+                                   text-[#1B2559] shadow-sm transition hover:bg-slate-50 focus:outline-none
+                                   focus-visible:ring-2 focus-visible:ring-[#1A237E]/40"
+                            aria-label="Close staff information"
+                            title="Close"
+                        >
+                            <i data-lucide="x" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary -->
+                <dl class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+                    @foreach ([
+                        ['total', 'Total Trainings'],
+                        ['Facilitator', 'Facilitated'],
+                        ['Participant', 'Participated'],
+                        ['Organizer', 'Organized'],
+                        ['Speaker', 'Speaker'],
+                        ['Documenter', 'Documented'],
+                    ] as [$statKey, $statLabel])
+                        <div class="rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-2.5">
+                            <dt class="text-[10px] font-bold uppercase tracking-wide text-slate-500">{{ $statLabel }}</dt>
+                            <dd
+                                data-stat="{{ $statKey }}"
+                                class="mt-0.5 text-[22px] font-bold leading-none {{ $statKey === 'total' ? 'text-[#4318FF]' : 'text-[#1B2559]' }}"
+                            >0</dd>
+                        </div>
+                    @endforeach
+                </dl>
+
+                <!-- Selected training / event -->
+                <div id="eventDetailPanel" class="mt-4 rounded-lg border border-[#C7D2FE] bg-[#F4F7FE] p-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-[13px] font-bold text-[#1B2559]">Selected Training / Event Details</h3>
+
+                        <button
+                            type="button"
+                            id="eventDetailClear"
+                            class="no-print hidden inline-flex h-7 items-center gap-1 rounded-md px-2 text-[10px] font-bold text-[#4318FF]
+                                   transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
+                        >
+                            <i data-lucide="x" class="h-3 w-3 shrink-0" aria-hidden="true"></i>
+                            Clear selection
+                        </button>
+                    </div>
+
+                    <p
+                        id="eventDetailEmpty"
+                        class="mt-3 rounded-lg border border-dashed border-slate-300 bg-white px-3 py-4 text-center text-[12px] text-slate-500"
+                    >
+                        Choose <strong class="text-[#1B2559]">View Events</strong> from Participation Roles or Event Categories,
+                        or open a joined training, then select an event to see its full details here.
+                    </p>
+
+                    <div id="eventDetailBody" class="mt-3 hidden">
+                        <dl class="grid gap-2 sm:grid-cols-2">
+                            @foreach ([
+                                ['title', 'Title', true],
+                                ['date', 'Date', false],
+                                ['role', 'Participation Role', false],
+                                ['office', 'Office', false],
+                                ['category', 'Category', false],
+                                ['scope', 'Scope', false],
+                                ['nature', 'Nature', false],
+                                ['venue', 'Venue', false],
+                            ] as [$fieldKey, $fieldLabel, $fieldWide])
+                                <div class="rounded-md border border-slate-200 bg-white px-3 py-2 {{ $fieldWide ? 'sm:col-span-2' : '' }}">
+                                    <dt class="text-[10px] font-bold uppercase tracking-wide text-slate-500">{{ $fieldLabel }}</dt>
+                                    <dd data-field="{{ $fieldKey }}" class="mt-0.5 text-[12px] font-semibold text-[#1B2559]"></dd>
                                 </div>
                             @endforeach
                         </dl>
 
-                        {{-- Tabs --}}
-                        <div class="no-print mt-6 border-b border-slate-200">
-                            <div role="tablist" aria-label="Staff information sections" class="-mb-px flex gap-1 overflow-x-auto">
-                                @foreach ($tabs as $tab)
-                                    <button
-                                        type="button"
-                                        role="tab"
-                                        id="tabbtn-{{ $tab['key'] }}-{{ $staffIndex }}"
-                                        data-tab-btn
-                                        data-tab-target="tab-{{ $tab['key'] }}-{{ $staffIndex }}"
-                                        aria-controls="tab-{{ $tab['key'] }}-{{ $staffIndex }}"
-                                        aria-selected="{{ $loop->first ? 'true' : 'false' }}"
-                                        tabindex="{{ $loop->first ? '0' : '-1' }}"
-                                        class="tab-btn {{ $loop->first ? 'is-active' : '' }} flex shrink-0 items-center gap-2 px-4 py-2.5 text-[12px] font-bold
-                                               focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4318FF]/40"
-                                    >
-                                        {{ $tab['label'] }}
-                                        @if ($tab['count'] !== null)
-                                            <span data-tab-count class="rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-bold text-[#1A237E]">{{ $tab['count'] }}</span>
-                                        @endif
-                                    </button>
-                                @endforeach
-                            </div>
+                        <div class="mt-3 border-t border-slate-200 pt-3">
+                            <h4 class="text-[11px] font-bold uppercase tracking-wide text-[#1B2559]">Certificates</h4>
+                            <ul id="eventDetailCertificates" class="mt-1.5 space-y-1 text-[12px] text-[#1B2559]"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+                    <!-- Participation roles -->
+                    <article class="rounded-lg border border-slate-200 border-t-[4px] border-t-[#10B981] bg-white p-4">
+                        <h3 class="text-[13px] font-bold text-[#1B2559]">Participation Roles</h3>
+
+                        <div class="mt-3 overflow-x-auto rounded-lg border border-slate-200">
+                            <table class="w-full min-w-[260px] border-collapse text-left">
+                                <thead class="bg-[#F4F7FE]">
+                                    <tr>
+                                        <th scope="col" class="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Role</th>
+                                        <th scope="col" class="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Count</th>
+                                        <th scope="col" class="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roleRows"></tbody>
+                            </table>
                         </div>
 
-                        {{-- ============ TAB 1: JOINED TRAININGS ============ --}}
-                        <div
-                            id="tab-trainings-{{ $staffIndex }}"
-                            role="tabpanel"
-                            aria-labelledby="tabbtn-trainings-{{ $staffIndex }}"
-                            data-tab-panel
-                            class="mt-4"
-                        >
-                            <p class="mb-3 hidden text-[13px] font-bold text-[#1B2559] print:block">Joined trainings</p>
-
-                            @if ($trainings->isEmpty())
-                                <div class="rounded-lg border border-dashed border-slate-300 px-4 py-10 text-center">
-                                    <p class="text-[12px] font-bold text-[#1B2559]">No trainings recorded</p>
-                                    <p class="mt-1 text-[11px] text-slate-500">Trainings this person joins will appear here.</p>
-                                </div>
-                            @else
-                                <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2">
-                                    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by role">
-                                        @if ($roleCounts->count() > 1)
-                                            <button
-                                                type="button"
-                                                data-filter=""
-                                                aria-pressed="true"
-                                                class="chip-btn is-active inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1
-                                                       text-[11px] font-bold text-[#1B2559] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
-                                            >
-                                                All
-                                                <span data-chip-count class="rounded-full bg-[#EEF2FF] px-1.5 text-[10px] text-[#1A237E]">{{ $trainings->count() }}</span>
-                                            </button>
-
-                                            @foreach ($roleCounts as $roleName => $roleTotal)
-                                                <button
-                                                    type="button"
-                                                    data-filter="{{ $roleName }}"
-                                                    aria-pressed="false"
-                                                    class="chip-btn inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1
-                                                           text-[11px] font-bold text-[#1B2559] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
-                                                >
-                                                    {{ $roleName }}
-                                                    <span data-chip-count class="rounded-full bg-[#EEF2FF] px-1.5 text-[10px] text-[#1A237E]">{{ $roleTotal }}</span>
-                                                </button>
-                                            @endforeach
-                                        @else
-                                            <p class="text-[11px] text-slate-500">Newest first. Select a training to see its details and certificates.</p>
-                                        @endif
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        data-toggle-all
-                                        class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold text-[#4318FF] transition
-                                               hover:bg-[#EEF2FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40"
-                                    >
-                                        <i data-lucide="chevrons-up-down" class="h-3.5 w-3.5" aria-hidden="true"></i>
-                                        <span data-toggle-all-label>Expand all</span>
-                                    </button>
-                                </div>
-
-                                @if ($roleCounts->count() > 1)
-                                    <p class="no-print mb-3 text-[11px] text-slate-500">Newest first. Select a training to see its details and certificates.</p>
-                                @endif
-
-                                <div
-                                    data-period-empty
-                                    class="hidden rounded-lg border border-dashed border-slate-300 px-4 py-10 text-center"
-                                >
-                                    <p class="text-[12px] font-bold text-[#1B2559]">No trainings in this period</p>
-                                    <p class="mt-1 text-[11px] text-slate-500">Choose another period to see this person's trainings.</p>
-                                </div>
-
-                                <ul class="space-y-2">
-                                    @foreach ($trainings as $training)
-                                        @php
-                                            $info = $training['info'];
-                                            $chip = $roleChipClasses[$training['role']] ?? $defaultChip;
-                                            $panelId = 'training-panel-'.$staffIndex.'-'.$loop->index;
-                                            $month = ! empty($info['date']) ? (int) date('n', strtotime($info['date'])) : 0;
-                                            $fields = [
-                                                ['icon' => 'calendar', 'label' => 'Date', 'value' => $info['date'] ?? ''],
-                                                ['icon' => 'map-pin', 'label' => 'Venue', 'value' => $info['venue'] ?? ''],
-                                                ['icon' => 'tag', 'label' => 'Category', 'value' => $info['category'] ?? ''],
-                                                ['icon' => 'users', 'label' => 'Nature', 'value' => $info['nature'] ?? ''],
-                                                ['icon' => 'globe', 'label' => 'Scope', 'value' => $info['scope'] ?? ''],
-                                            ];
-                                            $certificates = $info['certificates'] ?? [];
-                                        @endphp
-
-                                        <li
-                                            data-training-item
-                                            data-title="{{ $training['title'] }}"
-                                            data-role="{{ $training['role'] }}"
-                                            data-month="{{ $month }}"
-                                            class="acc-item overflow-hidden rounded-lg border border-slate-200 bg-white"
-                                        >
-                                            <button
-                                                type="button"
-                                                data-training-toggle
-                                                aria-expanded="false"
-                                                aria-controls="{{ $panelId }}"
-                                                class="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-[#F8FAFF]
-                                                       focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4318FF]/40"
-                                            >
-                                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F4F7FE] text-[#1A237E]" aria-hidden="true">
-                                                    <i data-lucide="graduation-cap" class="h-4 w-4"></i>
-                                                </span>
-
-                                                <span class="min-w-0 flex-1">
-                                                    <span class="block text-[13px] font-bold leading-snug text-[#1B2559] sm:truncate">{{ $training['title'] }}</span>
-                                                    <span class="mt-0.5 block text-[11px] text-slate-500">
-                                                        {{ $info['date'] ?? '—' }}
-                                                        @if (! empty($info['venue']))
-                                                            <span class="mx-1 text-slate-300" aria-hidden="true">•</span>{{ $info['venue'] }}
-                                                        @endif
-                                                    </span>
-                                                </span>
-
-                                                <span class="hidden shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ring-1 ring-inset sm:inline-block {{ $chip }}">
-                                                    {{ $training['role'] }}
-                                                </span>
-
-                                                <i
-                                                    data-lucide="chevron-down"
-                                                    data-chevron
-                                                    class="h-4 w-4 shrink-0 text-slate-400 transition-transform"
-                                                    aria-hidden="true"
-                                                ></i>
-                                            </button>
-
-                                            <div
-                                                id="{{ $panelId }}"
-                                                data-training-panel
-                                                class="hidden border-t border-slate-100 bg-[#FAFBFF] px-4 py-4"
-                                            >
-                                                <span class="mb-3 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ring-1 ring-inset sm:hidden {{ $chip }}">
-                                                    {{ $training['role'] }}
-                                                </span>
-
-                                                <dl class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                                                    @foreach ($fields as $field)
-                                                        <div class="flex items-start gap-2.5 rounded-md border border-slate-200 bg-white px-3 py-2.5">
-                                                            <i data-lucide="{{ $field['icon'] }}" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true"></i>
-                                                            <div class="min-w-0">
-                                                                <dt class="text-[10px] font-semibold text-slate-500">{{ $field['label'] }}</dt>
-                                                                <dd class="mt-0.5 break-words text-[11.5px] font-bold text-[#1B2559]">{{ $field['value'] !== '' ? $field['value'] : '—' }}</dd>
-                                                            </div>
-                                                        </div>
-                                                    @endforeach
-                                                </dl>
-
-                                                <div class="mt-4">
-                                                    <p class="flex items-center gap-2 text-[11px] font-bold text-[#1B2559]">
-                                                        Certificates
-                                                        <span class="rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] text-[#1A237E]">{{ count($certificates) }}</span>
-                                                    </p>
-
-                                                    @if (count($certificates))
-                                                        <ul class="mt-2 grid grid-cols-1 gap-1.5 lg:grid-cols-2">
-                                                            @foreach ($certificates as $certificate)
-                                                                <li class="flex items-start gap-2 rounded-md border border-slate-200 bg-white px-2.5 py-2">
-                                                                    <i
-                                                                        data-lucide="{{ preg_match('/\.(png|jpe?g|gif|webp)$/i', $certificate) ? 'image' : 'file-text' }}"
-                                                                        class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4318FF]"
-                                                                        aria-hidden="true"
-                                                                    ></i>
-                                                                    <span class="break-all text-[10.5px] text-slate-700">{{ $certificate }}</span>
-                                                                </li>
-                                                            @endforeach
-                                                        </ul>
-                                                    @else
-                                                        <p class="mt-2 rounded-md border border-dashed border-slate-300 px-3 py-3 text-center text-[11px] text-slate-500">
-                                                            No certificates uploaded.
-                                                        </p>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @endif
-                        </div>
-
-                        {{-- ============ TAB 2 & 3: BY ROLE / BY CATEGORY ============ --}}
-                        @foreach ($breakdowns as $key => $breakdown)
-                            <div
-                                id="tab-{{ $key }}-{{ $staffIndex }}"
-                                role="tabpanel"
-                                aria-labelledby="tabbtn-{{ $key }}-{{ $staffIndex }}"
-                                data-tab-panel
-                                class="mt-4 hidden"
-                            >
-                                <p class="mb-3 hidden text-[13px] font-bold text-[#1B2559] print:block">{{ $breakdown['tab'] }}</p>
-                                <p class="no-print mb-3 text-[11px] text-slate-500">{{ $breakdown['hint'] }}</p>
-
-                                <div class="space-y-2">
-                                    @foreach ($breakdown['items'] as $item)
-                                        @php
-                                            $panelId = $key.'-panel-'.$staffIndex.'-'.$loop->index;
-                                            $hasEvents = $item['count'] > 0;
-                                        @endphp
-
-                                        <div class="overflow-hidden rounded-lg border border-slate-200 border-l-[3px] {{ $hasEvents ? $breakdown['accent'] : 'border-l-slate-200' }}">
-                                            <button
-                                                type="button"
-                                                data-view-events
-                                                @if ($hasEvents)
-                                                    aria-controls="{{ $panelId }}"
-                                                    aria-expanded="false"
-                                                @else
-                                                    disabled
-                                                    aria-disabled="true"
-                                                @endif
-                                                class="flex w-full items-center gap-3 px-4 py-2.5 text-left transition
-                                                       {{ $hasEvents ? 'hover:bg-[#F8FAFF]' : 'cursor-default opacity-60' }}
-                                                       focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4318FF]/40"
-                                            >
-                                                <span class="min-w-0 flex-1 text-[12px] font-bold text-[#1B2559]">{{ $item['name'] }}</span>
-
-                                                <span data-breakdown-count class="rounded-full px-2.5 py-0.5 text-[10px] font-bold {{ $hasEvents ? 'bg-[#EEF2FF] text-[#1A237E]' : 'bg-slate-100 text-slate-400' }}">
-                                                    {{ $item['count'] }} {{ $item['count'] === 1 ? 'event' : 'events' }}
-                                                </span>
-
-                                                @if ($hasEvents)
-                                                    <i data-lucide="chevron-down" data-chevron class="h-4 w-4 shrink-0 text-slate-400 transition-transform" aria-hidden="true"></i>
-                                                @else
-                                                    <span class="w-4 shrink-0"></span>
-                                                @endif
-                                            </button>
-
-                                            @if ($hasEvents)
-                                                <div
-                                                    id="{{ $panelId }}"
-                                                    data-events-panel-item
-                                                    class="hidden border-t border-slate-100 bg-[#FAFBFF]"
-                                                >
-                                                    <ul class="divide-y divide-slate-100">
-                                                        @foreach ($item['events'] as $eventTitle)
-                                                            <li data-event-month="{{ ! empty($trainingDetails[$eventTitle]['date']) ? (int) date('n', strtotime($trainingDetails[$eventTitle]['date'])) : 0 }}">
-                                                                <button
-                                                                    type="button"
-                                                                    data-goto-training="{{ $eventTitle }}"
-                                                                    class="goto-item group flex w-full items-center gap-3 px-4 py-2.5 text-left text-[11.5px] text-[#1B2559]
-                                                                           focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4318FF]/40"
-                                                                >
-                                                                    <span class="min-w-0 flex-1 font-semibold group-hover:underline">{{ $eventTitle }}</span>
-                                                                    <span class="shrink-0 text-[10.5px] text-slate-500">{{ $trainingDetails[$eventTitle]['date'] ?? '' }}</span>
-                                                                    <i data-lucide="arrow-right" class="no-print h-3.5 w-3.5 shrink-0 text-[#4318FF]" aria-hidden="true"></i>
-                                                                </button>
-                                                            </li>
-                                                        @endforeach
-                                                    </ul>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endforeach
+                        <div id="roleEvents" class="mt-3 hidden rounded-lg border border-[#10B981]/50 bg-[#F0FDF9] p-3" aria-live="polite"></div>
                     </article>
-                </section>
-            @endforeach
+
+                    <!-- Event categories -->
+                    <article class="rounded-lg border border-slate-200 border-t-[4px] border-t-[#8B5CF6] bg-white p-4">
+                        <h3 class="text-[13px] font-bold text-[#1B2559]">Event Categories</h3>
+
+                        <div class="mt-3 overflow-x-auto rounded-lg border border-slate-200">
+                            <table class="w-full min-w-[260px] border-collapse text-left">
+                                <thead class="bg-[#F4F7FE]">
+                                    <tr>
+                                        <th scope="col" class="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Category</th>
+                                        <th scope="col" class="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Count</th>
+                                        <th scope="col" class="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categoryRows"></tbody>
+                            </table>
+                        </div>
+
+                        <div id="categoryEvents" class="mt-3 hidden rounded-lg border border-[#8B5CF6]/40 bg-[#F8F5FF] p-3" aria-live="polite"></div>
+                    </article>
+
+                    <!-- Joined trainings -->
+                    <article class="rounded-lg border border-slate-200 bg-white p-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-[13px] font-bold text-[#1B2559]">Joined Trainings</h3>
+                            <span id="joinedCount" class="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[10px] font-bold text-[#1A237E]">0</span>
+                        </div>
+
+                        <div id="joinedList" class="directory-scroll mt-3 max-h-[26rem] space-y-2 overflow-y-auto pr-1"></div>
+                    </article>
+                </div>
+            </section>
         </div>
     </main>
 
@@ -970,250 +772,390 @@
 @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            const staffMembers = @json($directoryData);
             const directoryView = document.getElementById('directoryView');
             const staffDetailView = document.getElementById('staffDetailView');
-            const detailSections = [...document.querySelectorAll('[data-staff-detail]')];
-            const staffInfoButtons = [...document.querySelectorAll('[data-staff-info-open]')];
-            const backToDirectoryButton = document.getElementById('backToDirectoryButton');
             const directoryPeriod = document.getElementById('directoryAcademicYear');
+            const staffInfoButtons = [...document.querySelectorAll('[data-staff-info-open]')];
+            const trainingsUrl = @json(route('office-head.trainings'));
 
-            let activeStaffButton = null;
-
-            /* ---------- Trainings accordion ---------- */
-            const setTrainingOpen = (item, open) => {
-                const toggle = item.querySelector('[data-training-toggle]');
-                const panel = item.querySelector('[data-training-panel]');
-
-                if (!toggle || !panel) return;
-
-                const wasOpen = !panel.classList.contains('hidden');
-
-                toggle.setAttribute('aria-expanded', String(open));
-                panel.classList.toggle('hidden', !open);
-                item.classList.toggle('is-open', open);
-                toggle.querySelector('[data-chevron]')?.classList.toggle('rotate-180', open);
-
-                if (open && !wasOpen) {
-                    panel.classList.remove('panel-in');
-                    void panel.offsetWidth; // restart the animation
-                    panel.classList.add('panel-in');
-                }
+            const detailCard = document.getElementById('staffDetailCard');
+            const sd = {
+                initials: document.getElementById('staffDetailInitials'),
+                name: document.getElementById('staffDetailName'),
+                meta: document.getElementById('staffDetailMeta'),
+                period: document.getElementById('staffDetailPeriod'),
+                assign: document.getElementById('staffDetailAssign'),
+                export: document.getElementById('staffDetailExport'),
+                close: document.getElementById('staffDetailClose'),
+                empty: document.getElementById('eventDetailEmpty'),
+                body: document.getElementById('eventDetailBody'),
+                clear: document.getElementById('eventDetailClear'),
+                certificates: document.getElementById('eventDetailCertificates'),
+                roleRows: document.getElementById('roleRows'),
+                categoryRows: document.getElementById('categoryRows'),
+                roleEvents: document.getElementById('roleEvents'),
+                categoryEvents: document.getElementById('categoryEvents'),
+                joinedList: document.getElementById('joinedList'),
+                joinedCount: document.getElementById('joinedCount'),
             };
 
-            const visibleItems = (section) =>
-                [...section.querySelectorAll('[data-training-item]')].filter((item) => !item.classList.contains('hidden'));
+            const ROLE_ORDER = ['Facilitator', 'Participant', 'Organizer', 'Speaker', 'Documenter'];
+            const view = { period: 'FULL', selectedId: null, activeRole: null, activeCategory: null };
+            const openIds = new Set();
+            let activeIndex = null;
+            let activeTrigger = null;
 
-            const syncToggleAll = (section) => {
-                const button = section.querySelector('[data-toggle-all]');
-                const label = section.querySelector('[data-toggle-all-label]');
-                const items = visibleItems(section);
+            const el = (tag, className = '', text = '') => {
+                const node = document.createElement(tag);
 
-                if (!button || !label) return;
+                if (className) node.className = className;
+                if (text) node.textContent = text;
 
-                const allOpen = items.length > 0 && items.every((item) => item.classList.contains('is-open'));
-
-                label.textContent = allOpen ? 'Collapse all' : 'Expand all';
-                button.dataset.state = allOpen ? 'open' : 'closed';
+                return node;
             };
 
-            /* ---------- Period + role filtering ---------- */
-            // Semesters follow the school calendar: 1st = Aug-Dec, 2nd = Jan-May.
+            const initialsOf = (fullName) => {
+                const parts = String(fullName || '').split(/\s+/).filter(Boolean);
+
+                return ((parts[0]?.[0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+            };
+
             const inPeriod = (month, period) => {
-                if (period === 'first') return month >= 8 && month <= 12;
-                if (period === 'second') return month >= 1 && month <= 5;
+                if (period === 'SEM1') return month >= 8 && month <= 12;
+                if (period === 'SEM2') return month >= 1 && month <= 5;
+
                 return true;
             };
 
-            const refreshSection = (section) => {
-                const period = section.dataset.period || 'full-year';
-                const role = section.dataset.role || '';
-                const items = [...section.querySelectorAll('[data-training-item]')];
-                const inRange = items.filter((item) => inPeriod(Number(item.dataset.month), period));
-                const counts = {};
+            const periodLabel = () => ({
+                FULL: 'Full Year',
+                SEM1: '1st Semester',
+                SEM2: '2nd Semester',
+            }[view.period]);
 
-                inRange.forEach((item) => {
-                    counts[item.dataset.role] = (counts[item.dataset.role] || 0) + 1;
+            const visibleEvents = (member) => member.events
+                .map((event, id) => ({ ...event, id }))
+                .filter((event) => inPeriod(event.month, view.period));
+
+            const viewEventsButton = (count, expanded, onClick) => {
+                const button = el('button');
+                button.type = 'button';
+
+                if (count === 0) {
+                    button.disabled = true;
+                    button.textContent = 'No events';
+                    button.className = 'inline-flex h-7 cursor-not-allowed items-center whitespace-nowrap rounded-md bg-slate-100 px-2.5 text-[10px] font-bold text-slate-400';
+
+                    return button;
+                }
+
+                button.textContent = expanded ? 'Hide Events' : 'View Events';
+                button.setAttribute('aria-expanded', String(expanded));
+                button.className = 'inline-flex h-7 items-center whitespace-nowrap rounded-md px-2.5 text-[10px] font-bold text-white shadow-sm transition ' +
+                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40 ' +
+                    (expanded ? 'bg-[#1A237E] hover:bg-[#151c63]' : 'bg-[#4318FF] hover:bg-[#3510D6]');
+                button.addEventListener('click', onClick);
+
+                return button;
+            };
+
+            const eventButton = (event) => {
+                const item = el('li');
+                const button = el('button');
+                const selected = view.selectedId === event.id;
+
+                button.type = 'button';
+                button.setAttribute('aria-pressed', String(selected));
+                button.className = 'flex w-full items-start justify-between gap-2 rounded-md px-2 py-1.5 text-left text-[11px] transition ' +
+                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4318FF]/40 ' +
+                    (selected ? 'bg-white ring-1 ring-[#4318FF]' : 'hover:bg-white');
+                button.append(
+                    el('span', 'font-bold text-[#4318FF]', event.title),
+                    el('span', 'shrink-0 text-slate-500', event.dateLabel)
+                );
+                button.addEventListener('click', () => selectEvent(event.id));
+
+                item.append(button);
+
+                return item;
+            };
+
+            const renderEventList = (container, heading, events) => {
+                container.replaceChildren();
+
+                if (!events) {
+                    container.classList.add('hidden');
+                    return;
+                }
+
+                const list = el('ul', 'mt-2 space-y-0.5');
+                events.forEach((event) => list.append(eventButton(event)));
+
+                container.append(el('p', 'text-[11px] font-bold text-[#1B2559]', heading), list);
+                container.classList.remove('hidden');
+            };
+
+            const renderEventDetail = (event, member) => {
+                const hasEvent = Boolean(event);
+
+                sd.empty.classList.toggle('hidden', hasEvent);
+                sd.body.classList.toggle('hidden', !hasEvent);
+                sd.clear.classList.toggle('hidden', !hasEvent);
+
+                if (!hasEvent) return;
+
+                const fields = {
+                    title: event.title,
+                    date: event.dateLabel,
+                    role: event.role,
+                    office: member.office,
+                    category: event.category,
+                    scope: event.scope,
+                    nature: event.nature,
+                    venue: event.venue,
+                };
+
+                detailCard.querySelectorAll('[data-field]').forEach((node) => {
+                    node.textContent = fields[node.dataset.field] ?? '';
                 });
 
-                // A role filter with nothing left in this period falls back to All.
-                const activeRole = role === '' || counts[role] ? role : '';
-                section.dataset.role = activeRole;
+                sd.certificates.replaceChildren();
 
-                items.forEach((item) => {
-                    const show = inRange.includes(item) && (activeRole === '' || item.dataset.role === activeRole);
+                if (event.certificates.length === 0) {
+                    sd.certificates.append(el('li', 'text-slate-500', 'No certificates uploaded.'));
+                } else {
+                    event.certificates.forEach((file) => {
+                        sd.certificates.append(el('li', 'break-all', `• ${file}`));
+                    });
+                }
+            };
 
-                    item.classList.toggle('hidden', !show);
-                    if (!show) setTrainingOpen(item, false);
-                });
+            const renderJoined = (events) => {
+                sd.joinedList.replaceChildren();
+                sd.joinedCount.textContent = String(events.length);
 
-                section.querySelector('[data-period-empty]')?.classList.toggle('hidden', inRange.length > 0);
+                if (events.length === 0) {
+                    sd.joinedList.append(el(
+                        'p',
+                        'rounded-lg border border-dashed border-slate-300 px-3 py-4 text-center text-[11px] text-slate-500',
+                        'No trainings in this period.'
+                    ));
+                    return;
+                }
 
-                // Role chips
-                section.querySelectorAll('[data-filter]').forEach((chip) => {
-                    const key = chip.dataset.filter;
-                    const total = key === '' ? inRange.length : (counts[key] || 0);
-                    const active = key === activeRole;
+                events.forEach((event, index) => {
+                    const selected = view.selectedId === event.id;
+                    const details = el(
+                        'details',
+                        'rounded-lg border bg-white ' + (selected ? 'border-[#4318FF] ring-1 ring-[#4318FF]/30' : 'border-slate-200')
+                    );
+                    details.open = openIds.has(event.id);
 
-                    chip.classList.toggle('is-active', active);
-                    chip.setAttribute('aria-pressed', String(active));
-                    chip.disabled = total === 0 && key !== '';
-                    chip.classList.toggle('opacity-50', chip.disabled);
+                    const summary = el('summary', 'flex cursor-pointer list-none items-start gap-2 px-3 py-2.5 text-[12px] font-bold text-[#1B2559]');
+                    summary.append(
+                        el('span', 'joined-caret mt-0.5 inline-block text-[10px] text-slate-500', 'â–¸'),
+                        el('span', '', `${index + 1}. ${event.title} - ${event.role}`)
+                    );
 
-                    const badge = chip.querySelector('[data-chip-count]');
-                    if (badge) badge.textContent = total;
-                });
+                    const body = el('div', 'border-t border-slate-100 px-3 pb-3 pt-2');
+                    const facts = el('dl', 'grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]');
 
-                // Tab count + summary tiles follow the period
-                const tabCount = section.querySelector('[data-tab-count]');
-                if (tabCount) tabCount.textContent = inRange.length;
-
-                section.querySelectorAll('[data-stat]').forEach((stat) => {
-                    const key = stat.dataset.stat;
-                    const value = key === 'total' ? inRange.length : (counts[key] || 0);
-
-                    stat.textContent = value;
-
-                    if (stat.dataset.primary !== 'true') {
-                        stat.classList.toggle('text-slate-400', value === 0);
-                    }
-                });
-
-                // By role / By category lists
-                section.querySelectorAll('[data-view-events][aria-controls]').forEach((button) => {
-                    const panel = document.getElementById(button.getAttribute('aria-controls'));
-
-                    if (!panel) return;
-
-                    let visible = 0;
-
-                    panel.querySelectorAll('[data-event-month]').forEach((entry) => {
-                        const show = inPeriod(Number(entry.dataset.eventMonth), period);
-
-                        entry.classList.toggle('hidden', !show);
-                        if (show) visible += 1;
+                    [
+                        ['Date', event.dateLabel],
+                        ['Participation Role', event.role],
+                        ['Category', event.category],
+                        ['Nature', event.nature],
+                        ['Scope', event.scope],
+                        ['Venue', event.venue],
+                    ].forEach(([label, value]) => {
+                        const group = el('div', label === 'Venue' || label === 'Category' ? 'col-span-2' : '');
+                        group.append(
+                            el('dt', 'text-[9px] font-bold uppercase tracking-wide text-slate-500', label),
+                            el('dd', 'font-semibold text-[#1B2559]', value)
+                        );
+                        facts.append(group);
                     });
 
-                    const pill = button.querySelector('[data-breakdown-count]');
-                    if (pill) pill.textContent = `${visible} ${visible === 1 ? 'event' : 'events'}`;
+                    const certificates = el('div', 'mt-2.5 border-t border-slate-100 pt-2');
+                    const certificateList = el('ul', 'mt-1 space-y-0.5 text-[11px] text-[#1B2559]');
 
-                    button.disabled = visible === 0;
-                    button.classList.toggle('opacity-60', visible === 0);
-                    button.classList.toggle('cursor-default', visible === 0);
+                    certificates.append(el('p', 'text-[9px] font-bold uppercase tracking-wide text-slate-500', 'Certificates'));
+                    (event.certificates.length ? event.certificates : ['No certificates uploaded.']).forEach((file) => {
+                        certificateList.append(el('li', 'break-all', event.certificates.length ? `• ${file}` : file));
+                    });
+                    certificates.append(certificateList);
 
-                    if (visible === 0) setBreakdownOpen(button, false);
+                    body.append(facts, certificates);
+                    details.append(summary, body);
+                    details.addEventListener('toggle', () => {
+                        if (details.open) openIds.add(event.id);
+                        else openIds.delete(event.id);
+                    });
+
+                    sd.joinedList.append(details);
+                });
+            };
+
+            const render = () => {
+                if (activeIndex === null || !staffMembers[activeIndex]) return;
+
+                const member = staffMembers[activeIndex];
+                const events = visibleEvents(member);
+
+                sd.initials.textContent = initialsOf(member.name);
+                sd.name.textContent = member.name;
+                sd.meta.textContent = `${member.office} Office • ${member.role} • ${periodLabel()}`;
+
+                const roleCounts = Object.fromEntries(ROLE_ORDER.map((role) => [role, 0]));
+                const categoryCounts = new Map();
+
+                events.forEach((event) => {
+                    roleCounts[event.role] = (roleCounts[event.role] || 0) + 1;
+                    categoryCounts.set(event.category, (categoryCounts.get(event.category) || 0) + 1);
                 });
 
-                syncToggleAll(section);
-            };
-
-            const applyFilter = (section, role) => {
-                section.dataset.role = role;
-                refreshSection(section);
-            };
-
-            /* ---------- Tabs ---------- */
-            const activateTab = (section, button, focus = false) => {
-                section.querySelectorAll('[data-tab-btn]').forEach((candidate) => {
-                    const active = candidate === button;
-
-                    candidate.classList.toggle('is-active', active);
-                    candidate.setAttribute('aria-selected', String(active));
-                    candidate.setAttribute('tabindex', active ? '0' : '-1');
+                detailCard.querySelectorAll('[data-stat]').forEach((node) => {
+                    const key = node.dataset.stat;
+                    node.textContent = String(key === 'total' ? events.length : (roleCounts[key] || 0));
                 });
 
-                section.querySelectorAll('[data-tab-panel]').forEach((panel) => {
-                    panel.classList.toggle('hidden', panel.id !== button.dataset.tabTarget);
+                if (view.activeRole && !roleCounts[view.activeRole]) view.activeRole = null;
+                if (view.activeCategory && !categoryCounts.has(view.activeCategory)) view.activeCategory = null;
+                if (view.selectedId !== null && !events.some((event) => event.id === view.selectedId)) view.selectedId = null;
+
+                sd.roleRows.replaceChildren();
+                ROLE_ORDER.forEach((role) => {
+                    const count = roleCounts[role] || 0;
+                    const active = view.activeRole === role;
+                    const row = el('tr', 'border-t border-slate-200 ' + (active ? 'bg-[#F0FDF9]' : ''));
+                    const action = el('td', 'px-3 py-2');
+
+                    action.append(viewEventsButton(count, active, () => {
+                        view.activeRole = active ? null : role;
+                        render();
+                    }));
+                    row.append(
+                        el('td', 'px-3 py-2 text-[12px] text-[#1B2559]', role),
+                        el('td', 'px-3 py-2 text-[12px] font-bold text-[#1B2559]', String(count)),
+                        action
+                    );
+                    sd.roleRows.append(row);
                 });
 
-                if (focus) button.focus();
+                renderEventList(
+                    sd.roleEvents,
+                    `${view.activeRole} events`,
+                    view.activeRole ? events.filter((event) => event.role === view.activeRole) : null
+                );
+
+                sd.categoryRows.replaceChildren();
+
+                if (categoryCounts.size === 0) {
+                    const row = el('tr');
+                    const cell = el('td', 'px-3 py-4 text-center text-[11px] text-slate-500', 'No events in this period.');
+                    cell.colSpan = 3;
+                    row.append(cell);
+                    sd.categoryRows.append(row);
+                }
+
+                [...categoryCounts.entries()]
+                    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+                    .forEach(([category, count]) => {
+                        const active = view.activeCategory === category;
+                        const row = el('tr', 'border-t border-slate-200 ' + (active ? 'bg-[#F8F5FF]' : ''));
+                        const action = el('td', 'px-3 py-2');
+
+                        action.append(viewEventsButton(count, active, () => {
+                            view.activeCategory = active ? null : category;
+                            render();
+                        }));
+                        row.append(
+                            el('td', 'px-3 py-2 text-[12px] text-[#1B2559]', category),
+                            el('td', 'px-3 py-2 text-[12px] font-bold text-[#1B2559]', String(count)),
+                            action
+                        );
+                        sd.categoryRows.append(row);
+                    });
+
+                renderEventList(
+                    sd.categoryEvents,
+                    `${view.activeCategory} events`,
+                    view.activeCategory ? events.filter((event) => event.category === view.activeCategory) : null
+                );
+
+                renderJoined(events);
+                renderEventDetail(events.find((event) => event.id === view.selectedId), member);
             };
 
-            /* ---------- Breakdown rows (roles / categories) ---------- */
-            const setBreakdownOpen = (button, open) => {
-                const panel = document.getElementById(button.getAttribute('aria-controls'));
-
-                if (!panel) return;
-
-                panel.classList.toggle('hidden', !open);
-                button.setAttribute('aria-expanded', String(open));
-                button.querySelector('[data-chevron]')?.classList.toggle('rotate-180', open);
+            const selectEvent = (id) => {
+                view.selectedId = id;
+                openIds.add(id);
+                render();
             };
 
-            /* ---------- Jump from a role/category event to its training ---------- */
-            const gotoTraining = (section, title) => {
-                const tab = section.querySelector('[data-tab-btn][data-tab-target^="tab-trainings-"]');
-                const target = [...section.querySelectorAll('[data-training-item]')].find((item) => item.dataset.title === title);
+            const openStaffDetail = (index, trigger) => {
+                activeIndex = Number(index);
+                activeTrigger = trigger || null;
 
-                if (!tab || !target) return;
+                if (!staffMembers[activeIndex]) return;
 
-                activateTab(section, tab);
-                applyFilter(section, '');
+                view.period = 'FULL';
+                view.selectedId = null;
+                view.activeRole = null;
+                view.activeCategory = null;
+                openIds.clear();
+                sd.period.value = 'FULL';
 
-                section.querySelectorAll('[data-training-item]').forEach((item) => setTrainingOpen(item, item === target));
-                syncToggleAll(section);
-
-                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                target.classList.remove('flash');
-                void target.offsetWidth;
-                target.classList.add('flash');
-                target.querySelector('[data-training-toggle]')?.focus({ preventScroll: true });
-            };
-
-            /* ---------- Reset when opening a staff member ---------- */
-            const resetSection = (section) => {
-                const firstTab = section.querySelector('[data-tab-btn]');
-
-                if (firstTab) activateTab(section, firstTab);
-
-                section.querySelectorAll('[data-training-item]').forEach((item) => {
-                    item.classList.remove('flash');
-                    setTrainingOpen(item, false);
-                });
-
-                section.querySelectorAll('[data-view-events][aria-controls]').forEach((button) => setBreakdownOpen(button, false));
-
-                // Start from the period chosen on the directory page.
-                const startPeriod = directoryPeriod?.value || 'full-year';
-                const periodSelect = section.querySelector('[data-period-select]');
-                if (periodSelect) periodSelect.value = startPeriod;
-                section.dataset.period = startPeriod;
-
-                applyFilter(section, '');
-            };
-
-            /* ---------- View switching ---------- */
-            const showStaffDetail = (button) => {
-                const index = button.dataset.staffIndex;
-                const section = detailSections.find((candidate) => candidate.dataset.staffDetail === index);
-
-                if (!section) return;
-
-                activeStaffButton = button;
+                render();
 
                 directoryView?.classList.add('hidden');
                 staffDetailView?.classList.remove('hidden');
-
-                detailSections.forEach((candidate) => {
-                    candidate.classList.toggle('hidden', candidate !== section);
-                });
-
-                resetSection(section);
-                backToDirectoryButton?.focus({ preventScroll: true });
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+                detailCard.focus({ preventScroll: true });
             };
 
             const showDirectory = () => {
                 staffDetailView?.classList.add('hidden');
                 directoryView?.classList.remove('hidden');
 
-                if (activeStaffButton && document.contains(activeStaffButton)) {
-                    activeStaffButton.focus({ preventScroll: true });
-                    activeStaffButton.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                if (activeTrigger && document.contains(activeTrigger)) {
+                    activeTrigger.focus({ preventScroll: true });
+                    activeTrigger.scrollIntoView({ block: 'center', behavior: 'smooth' });
                 }
             };
 
             staffInfoButtons.forEach((button) => {
-                button.addEventListener('click', () => showStaffDetail(button));
+                button.addEventListener('click', () => openStaffDetail(button.dataset.staffIndex, button));
+            });
+
+            sd.period.addEventListener('change', () => {
+                view.period = sd.period.value;
+                render();
+            });
+
+            sd.clear.addEventListener('click', () => {
+                view.selectedId = null;
+                render();
+            });
+
+            sd.close.addEventListener('click', showDirectory);
+
+            sd.assign.addEventListener('click', () => {
+                const member = activeIndex !== null ? staffMembers[activeIndex] : null;
+                const params = new URLSearchParams({ tab: 'assigned-to-staff' });
+
+                if (member) params.set('staff', member.name);
+
+                window.location.href = `${trainingsUrl}?${params.toString()}`;
+            });
+
+            sd.export.addEventListener('click', () => window.print());
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && staffDetailView && !staffDetailView.classList.contains('hidden')) {
+                    showDirectory();
+                }
             });
 
             /* ---------- Directory table follows the period filter ---------- */
@@ -1224,23 +1166,25 @@
                 Speaker: 'speaker',
             };
 
+            const periodMap = { 'full-year': 'FULL', first: 'SEM1', second: 'SEM2' };
+
             const refreshDirectory = () => {
-                const period = directoryPeriod?.value || 'full-year';
+                const period = periodMap[directoryPeriod?.value] || 'FULL';
 
                 document.querySelectorAll('[data-directory-row]').forEach((row) => {
                     const opener = row.querySelector('[data-staff-info-open]');
-                    const section = detailSections.find((candidate) => candidate.dataset.staffDetail === opener?.dataset.staffIndex);
+                    const member = staffMembers[Number(opener?.dataset.staffIndex)];
 
-                    if (!section) return;
+                    if (!member) return;
 
                     const totals = { total: 0, facilitated: 0, participated: 0, organized: 0, speaker: 0 };
 
-                    section.querySelectorAll('[data-training-item]').forEach((item) => {
-                        if (!inPeriod(Number(item.dataset.month), period)) return;
+                    member.events.forEach((event) => {
+                        if (!inPeriod(event.month, period)) return;
 
                         totals.total += 1;
 
-                        const column = roleToColumn[item.dataset.role];
+                        const column = roleToColumn[event.role];
                         if (column) totals[column] += 1;
                     });
 
@@ -1248,7 +1192,7 @@
                         const cell = row.querySelector(`[data-cell="${column}"]`);
 
                         if (cell) cell.textContent = value;
-                        row.dataset[column] = value; // keeps directory exports in sync
+                        row.dataset[column] = value;
                     });
                 });
             };
@@ -1256,115 +1200,7 @@
             directoryPeriod?.addEventListener('change', refreshDirectory);
             refreshDirectory();
 
-            backToDirectoryButton?.addEventListener('click', showDirectory);
-
-            /* ---------- Per-section interactions ---------- */
-            detailSections.forEach((section) => {
-                section.addEventListener('click', (event) => {
-                    const tabButton = event.target.closest('[data-tab-btn]');
-
-                    if (tabButton) {
-                        activateTab(section, tabButton);
-                        return;
-                    }
-
-                    const filterChip = event.target.closest('[data-filter]');
-
-                    if (filterChip) {
-                        applyFilter(section, filterChip.dataset.filter);
-                        return;
-                    }
-
-                    const toggleAll = event.target.closest('[data-toggle-all]');
-
-                    if (toggleAll) {
-                        const open = toggleAll.dataset.state !== 'open';
-
-                        visibleItems(section).forEach((item) => setTrainingOpen(item, open));
-                        syncToggleAll(section);
-                        return;
-                    }
-
-                    const trainingToggle = event.target.closest('[data-training-toggle]');
-
-                    if (trainingToggle) {
-                        const item = trainingToggle.closest('[data-training-item]');
-                        const open = !item.classList.contains('is-open');
-
-                        // Opening one closes the others, so the list stays easy to scan.
-                        if (open) {
-                            section.querySelectorAll('[data-training-item].is-open').forEach((other) => {
-                                if (other !== item) setTrainingOpen(other, false);
-                            });
-                        }
-
-                        setTrainingOpen(item, open);
-                        syncToggleAll(section);
-
-                        if (open) {
-                            requestAnimationFrame(() => {
-                                const rect = item.getBoundingClientRect();
-
-                                if (rect.bottom > window.innerHeight - 24) {
-                                    item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                                }
-                            });
-                        }
-
-                        return;
-                    }
-
-                    const viewEvents = event.target.closest('[data-view-events]');
-
-                    if (viewEvents) {
-                        if (viewEvents.disabled) return;
-
-                        setBreakdownOpen(viewEvents, viewEvents.getAttribute('aria-expanded') !== 'true');
-                        return;
-                    }
-
-                    const gotoButton = event.target.closest('[data-goto-training]');
-
-                    if (gotoButton) {
-                        gotoTraining(section, gotoButton.dataset.gotoTraining || '');
-                    }
-                });
-
-                // Period dropdown (Full Year / 1st Semester / 2nd Semester)
-                section.addEventListener('change', (event) => {
-                    const select = event.target.closest('[data-period-select]');
-
-                    if (!select) return;
-
-                    section.dataset.period = select.value;
-                    refreshSection(section);
-                });
-
-                // Arrow-key navigation between tabs
-                section.addEventListener('keydown', (event) => {
-                    const current = event.target.closest('[data-tab-btn]');
-
-                    if (!current || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-
-                    const tabs = [...section.querySelectorAll('[data-tab-btn]')];
-                    const index = tabs.indexOf(current);
-                    let next = index;
-
-                    if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-                    if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
-                    if (event.key === 'Home') next = 0;
-                    if (event.key === 'End') next = tabs.length - 1;
-
-                    event.preventDefault();
-                    activateTab(section, tabs[next], true);
-                });
-            });
-
             /* ---------- Print / export ---------- */
-            document.querySelectorAll('[data-print-staff-info]').forEach((button) => {
-                button.addEventListener('click', () => window.print());
-            });
-
             const exportModal = document.getElementById('directoryPrintExportModal');
             const exportModalButton = document.getElementById('directoryPrintExportButton');
             const exportPeriodLabel = document.getElementById('directoryExportPeriod');

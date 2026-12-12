@@ -3,7 +3,7 @@
 @section('title', 'Profile | SDU-STMS')
 
 @section('content')
-    <header class="sticky top-0 z-20 bg-[#F4F7FE] pb-3">
+    <header class="z-20 bg-[#F4F7FE] pb-3 lg:sticky lg:top-0">
         <div class="flex flex-wrap items-start justify-between gap-4 px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
             <div class="flex min-w-0 flex-1 items-start gap-3 pr-14 sm:pr-0">
                 <button

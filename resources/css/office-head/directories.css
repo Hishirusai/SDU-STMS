@@ -75,6 +75,21 @@
     .flash, .panel-in { animation: none; }
 }
 
+/* Joined trainings disclosure */
+#joinedList .joined-caret {
+    transition: transform .15s ease;
+}
+
+#joinedList details[open] .joined-caret {
+    transform: rotate(90deg);
+}
+
+@media print {
+    #joinedList details > div {
+        display: block !important;
+    }
+}
+
 @media print {
     #sidebar,
     #sidebarOverlay,

@@ -93,7 +93,7 @@
                     <div>
                         <h2 id="partners-heading" class="pt-card-title">Partner directory</h2>
                         <p class="pt-card-sub">
-                            Add or edit partners (prototype UI; saved in this browser).
+                            Add or edit partners.
                         </p>
                     </div>
 

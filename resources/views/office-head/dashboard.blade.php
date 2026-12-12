@@ -69,11 +69,19 @@
         ['rank' => 1, 'name' => $displayName, 'score' => $staffRecords[0]['total']],
     ];
 
+    // Needs Attention items, scoped to this office's own staff and trainings.
     $alerts = [
         [
             'level' => 'warning',
-            'title' => 'Pending review:',
-            'text' => 'Review account requests waiting for the SDU Director before the next office meeting.',
+            'icon' => 'book-open',
+            'title' => 'Training category gap',
+            'text' => 'Cultural Heritage & Arts has no completed training recorded for ' . $officeCode . ' staff this school year.',
+        ],
+        [
+            'level' => 'danger',
+            'icon' => 'user-x',
+            'title' => 'Speaker role gap',
+            'text' => $displayName . ' has 0 Speaker roles this period. Consider a speaking engagement.',
         ],
     ];
 
@@ -423,41 +431,46 @@
             </article>
 
             <!-- Needs Attention -->
-            <article class="flex flex-col rounded-xl border-[4px] border-[#1A237E] bg-white px-5 pb-4 pt-4 shadow-sm">
+            <article class="flex flex-col rounded-xl border-[4px] border-[#1A237E] bg-white p-5 shadow-sm">
                 <h2 class="text-[18px] font-bold leading-tight text-[#1B2559]">
                     Needs Attention
                 </h2>
                 <p class="mt-1 text-xs leading-snug text-slate-500">
-                    Automated competency and distribution alerts; staff with 0 in a role column for the period selected above ({{ $officeCode }} only).
+                    Office-specific items that need your follow-up ({{ $officeCode }} only).
                 </p>
 
-                <div class="dashboard-scroll mt-4 h-[220px] flex-1 space-y-2 overflow-y-scroll pr-1" tabindex="0" role="region" aria-label="Needs attention alerts">
+                {{-- Matches the Unit Director card; alerts stay office-scoped. --}}
+                <div class="dashboard-scroll mt-4 min-h-[120px] flex-1 space-y-2 overflow-y-auto overscroll-contain pr-1" tabindex="0" role="region" aria-label="Needs attention alerts">
                     @foreach ($alerts as $alert)
+                        @php $isDanger = $alert['level'] === 'danger'; @endphp
+
                         <div
                             @class([
-                                'rounded-lg border-l-4 px-3 py-2.5',
-                                'border-[#EF4444] bg-[#FEE2E2]' => $alert['level'] === 'danger',
-                                'border-[#F59E0B] bg-[#FEF3C7]' => $alert['level'] === 'warning',
+                                'flex w-full items-center gap-3 rounded-lg border-l-4 px-3 py-3 text-left',
+                                'border-[#EF4444] bg-[#FEE2E2]' => $isDanger,
+                                'border-[#F59E0B] bg-[#FEF3C7]' => ! $isDanger,
                             ])
                         >
-                            <p
-                                @class([
-                                    'text-[11px] font-bold',
-                                    'text-[#B91C1C]' => $alert['level'] === 'danger',
-                                    'text-[#92400E]' => $alert['level'] === 'warning',
-                                ])
-                            >
-                                {{ $alert['title'] }}
-                            </p>
-                            <p
-                                @class([
-                                    'mt-0.5 text-[11px] leading-snug',
-                                    'text-[#7F1D1D]' => $alert['level'] === 'danger',
-                                    'text-[#78350F]' => $alert['level'] === 'warning',
-                                ])
-                            >
-                                {{ $alert['text'] }}
-                            </p>
+                            <span @class([
+                                'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white',
+                                'text-[#B91C1C]' => $isDanger,
+                                'text-[#92400E]' => ! $isDanger,
+                            ])>
+                                <i data-lucide="{{ $alert['icon'] }}" class="h-4 w-4" aria-hidden="true"></i>
+                            </span>
+
+                            <span class="min-w-0 flex-1">
+                                <span @class([
+                                    'block text-[12px] font-bold leading-tight',
+                                    'text-[#B91C1C]' => $isDanger,
+                                    'text-[#92400E]' => ! $isDanger,
+                                ])>{{ $alert['title'] }}</span>
+                                <span @class([
+                                    'mt-0.5 block text-[11px] leading-snug',
+                                    'text-[#7F1D1D]' => $isDanger,
+                                    'text-[#78350F]' => ! $isDanger,
+                                ])>{{ $alert['text'] }}</span>
+                            </span>
                         </div>
                     @endforeach
                 </div>
@@ -557,7 +570,7 @@
                 </div>
 
                 <div class="mt-4 overflow-x-auto rounded-lg">
-                    <table class="print-table w-full min-w-[900px] border-collapse text-center">
+                    <table class="print-table w-full min-w-[900px] border-collapse text-left">
                         <thead class="bg-[#F4F7FE]">
                             <tr>
                                 <th scope="col" class="h-9 w-[34%] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1B2559]">Name</th>
